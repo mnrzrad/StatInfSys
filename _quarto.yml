@@ -26,7 +26,7 @@ book:
     - part: "Classification"
       chapters:
         - chapters/Decision_trees.qmd
-        # - chapters/chapter5_logistic_regression.qmd
+        - chapters/logistic_regression.qmd
     - part: "Data"
       chapters: 
         - chapters/chapter1_data_ethics.qmd

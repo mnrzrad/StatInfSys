@@ -1,0 +1,2096 @@
+---
+engine: knitr
+filters:
+  - webr
+---
+
+```{r setup, include=FALSE}
+required_packages <- c("ISLR2", "modeldata", "ggplot2", "nnet", "car", "vip",
+                       "rpart", "randomForest")
+
+for (pkg in required_packages) {
+  if (!require(pkg, character.only = TRUE)) {
+    install.packages(pkg, repos = "https://cloud.r-project.org")
+    library(pkg, character.only = TRUE)
+  }
+}
+```
+
+# Logistic Regression
+
+Many questions have a yes-or-no answer: will this customer default on their credit card, will this employee leave the company, will this store sell more than $8\,000$ car seats? *Logistic regression* models the **probability** of the answer as a function of the predictors. It is the standard starting point for a binary response: it is quick to fit, its coefficients have a direct interpretation in terms of odds, and maximum likelihood theory supplies tests, confidence intervals and diagnostics. As the previous chapter showed, it can also be very hard to beat.
+
+The first half of the chapter builds the model: odds and log-odds, the logistic function, the interpretation of the coefficients, estimation by maximum likelihood and the alternatives to the logit link. The second half asks whether a fitted model is any good, in two different senses: does it describe the data (goodness of fit, feature interpretation, tests and confidence intervals, model selection), and does it predict new observations (confusion matrices, thresholds, ROC curves, cross-validation)? The chapter then turns to four things that can go wrong or need adapting (confounding, multicollinearity, separation and over-dispersion)<!-- and ends with responses that have more than two classes -->.
+
+The chapter follows Chapter 4 of @james2021islr and Chapter 5 of @boehmke2019hands. Fuller accounts of the theory are in @agresti2013categorical and @mccullagh1989generalized; the model itself goes back to @cox1958regression. The training and test sets of @sec-splitting and the performance metrics of @sec-metrics are used throughout.
+
+:::{.callout-note}
+**Classification and clustering.** In the clustering chapter the groups were unknown, and the algorithm had to discover them. In *classification* the groups are known for past observations: each one carries a label, and that labelled history is used to learn how to classify new observations. Methods that learn from labels in this way are called *supervised*.
+:::
+
+```{r}
+#| label: data
+#| echo: false
+
+# sample a proportion prop of the rows of each class separately
+stratified_split <- function(y, prop) {
+  unlist(lapply(split(seq_along(y), y), function(rows) sample(rows, round(prop * length(rows)))))
+}
+
+credit <- ISLR2::Default
+credit$income <- credit$income / 1000
+
+data(attrition, package = "modeldata")
+is_ordered <- sapply(attrition, is.ordered)
+attrition[is_ordered] <- lapply(attrition[is_ordered], factor, ordered = FALSE)
+
+# used only by the commented-out section Multinomial Logistic Regression, whose chunks knitr still runs
+auto <- ISLR2::Auto
+auto$origin <- factor(auto$origin, labels = c("American", "European", "Japanese"))
+auto$displacement <- auto$displacement / 100
+auto$weight <- auto$weight / 1000
+
+carseats <- ISLR2::Carseats
+carseats$High <- factor(ifelse(carseats$Sales > 8, "Yes", "No"))
+carseats$Sales <- NULL
+
+set.seed(123); att_idx <- stratified_split(attrition$Attrition, 0.8)
+set.seed(1);   auto_idx <- stratified_split(auto$origin, 0.7)
+set.seed(1);   car_idx <- sample(nrow(carseats), nrow(carseats) / 2)
+
+att_train <- attrition[att_idx, ]; att_test <- attrition[-att_idx, ]
+auto_train <- auto[auto_idx, ];    auto_test <- auto[-auto_idx, ]
+car_train <- carseats[car_idx, ];  car_test <- carseats[-car_idx, ]
+```
+
+## Why Logistic Regression? {#sec-logit-why}
+
+For each observation we have $k$ predictors, or *covariates*, $x_1, \ldots, x_k$, and a binary response $Y$ coded $1$ for the event of interest (default, departure) and $0$ otherwise. We want to model
+$$
+\pi = P(Y = 1 \mid x_1, \ldots, x_k) .
+$$
+
+Since $E(Y) = 1 \cdot \pi + 0 \cdot (1 - \pi) = \pi$, the simplest idea is an ordinary linear regression of the $0$s and $1$s on the predictors. We try it on the `Default` data, $10\,000$ credit card customers stored as `credit` and described in @sec-logit-data, with `balance` as the only predictor.
+
+```{r}
+#| label: linear-vs-logistic
+#| fig-cap: "Estimated probability of default against credit card balance. The marks at the top and bottom are the customers, at 1 if they defaulted and at 0 if they did not, and the dashed lines mark the probabilities 0 and 1. The straight line of linear regression gives negative probabilities for low balances; the logistic curve stays between 0 and 1."
+#| fig-width: 8
+#| fig-height: 3.5
+credit_y   <- as.integer(credit$default == "Yes")
+credit_lm  <- lm(credit_y ~ balance, data = credit)
+credit_bal <- glm(default ~ balance, data = credit, family = binomial)
+
+round(rbind(linear   = range(fitted(credit_lm)),
+            logistic = range(fitted(credit_bal))), 5)
+sum(fitted(credit_lm) < 0)
+
+grid <- data.frame(balance = seq(0, max(credit$balance), length.out = 200))
+curves <- rbind(
+  data.frame(model = "linear regression",   balance = grid$balance, prob = predict(credit_lm, grid)),
+  data.frame(model = "logistic regression", balance = grid$balance,
+             prob = predict(credit_bal, grid, type = "response"))
+)
+ggplot(curves, aes(balance, prob)) +
+  geom_hline(yintercept = c(0, 1), linetype = "dashed", colour = "grey60") +
+  geom_point(data = data.frame(balance = credit$balance, prob = credit_y),
+             shape = "|", alpha = 0.3) +
+  geom_line(linewidth = 1, colour = "steelblue") +
+  facet_wrap(~ model) +
+  labs(x = "credit card balance ($)", y = "probability of default") +
+  theme_minimal()
+```
+
+The linear regression gives a negative "probability" of default to $3123$ of the $10\,000$ customers, and its highest prediction is only $0.27$, for customers among whom most in fact default. With a large enough value of the predictor, it would predict a probability above $1$. Any straight line that is not horizontal must leave the interval $[0, 1]$ somewhere. The logistic curve on the right does not: it flattens out at both ends, and its predictions range from $0.00002$ to $0.98$.
+
+There are two further reasons for not using a linear regression. With a binary response the variance of $Y$ is $\pi(1 - \pi)$, which changes with the predictors, whereas linear regression assumes a constant variance. And with more than two classes there is no natural way of coding the response as a number [@james2021islr, Section 4.2]. If the condition of a patient is coded as $1$ for a stroke, $2$ for a drug overdose and $3$ for an epileptic seizure, the coding implies an ordering, and an equal distance between the conditions, that have no meaning; a different coding would give different predictions.
+
+## The Data {#sec-logit-data}
+
+We use three data sets, each with a different role.<!-- Four with `Auto`. -->
+
+| Data set | Rows | Response | Predictors | Used for |
+|:-----------|-----:|:----------------------------------|-----:|:--------------------------------|
+| `Default` | $10\,000$ | `default`: does a customer default on their credit card debt? | $3$ | the model, interpretation, estimation, goodness of fit, inference |
+| `attrition` | $1470$ | `Attrition`: did an employee leave the company? | $30$ | model selection, prediction, multicollinearity |
+| `Carseats` | $400$ | `High`: does a store sell more than $8\,000$ car seats? | $10$ | the comparison with the trees of the previous chapter |
+
+<!-- Row of the table for the commented-out section Multinomial Logistic Regression, after `attrition`:
+| `Auto` | $392$ | `origin`: is a car American, European or Japanese? | $2$ of $7$ | multinomial logistic regression |
+-->
+
+**`Default`**, from the package **ISLR2**, is a simulated data set of $10\,000$ credit card customers [@james2021islr]. The predictors are the monthly credit card `balance`, the annual `income` and whether the customer is a `student`. We express `income` in thousands of dollars. Only $333$ customers, $3.33\%$, defaulted.
+
+**`attrition`**, from the package **modeldata**, is the data set used by @boehmke2019hands. It is a fictional human resources data set created by IBM data scientists, with $1470$ employees, of whom $237$ ($16.1\%$) left. Its $30$ predictors describe the employee (`Age`, `Gender`, `MaritalStatus`, `Education`), the job (`JobRole`, `Department`, `JobLevel`, `MonthlyIncome`, `OverTime`, `BusinessTravel`, `DistanceFromHome`), their history (`TotalWorkingYears`, `NumCompaniesWorked`, `YearsAtCompany`, `YearsSinceLastPromotion`) and how they rate the company (`JobSatisfaction`, `EnvironmentSatisfaction`, `WorkLifeBalance`). Seven of them are ordered factors, which R would code by polynomial contrasts; as @boehmke2019hands do, we turn them into ordinary factors. We split the data into $80\%$ for training and $20\%$ for testing, stratified by `Attrition` (@sec-splitting).
+
+<!-- Paragraph for the commented-out section Multinomial Logistic Regression:
+**`Auto`**, from **ISLR2**, gives the characteristics of $392$ cars from the model years 1970 to 1982. We use it in @sec-logit-multinomial to predict the region of `origin` from the `displacement` of the engine, in hundreds of cubic inches, and the `weight` of the car, in thousands of pounds. With so few cars we keep $30\%$ for testing, stratified by `origin`.
+-->
+
+**`Carseats`** is the simulated data set of the previous chapter, prepared and split in the same way, so that the results can be compared directly.
+
+:::{.callout-note}
+The `attrition` data include `Age`, `Gender` and `MaritalStatus`. A real model used to decide how to treat employees would have to ask whether these may be used at all, and whether other predictors stand in for them (see the Data Ethics chapter). Here the data are fictional and serve only to illustrate the method.
+:::
+
+The code below creates the data sets and the training and test sets. Run it once: every interactive box in this chapter uses the objects it leaves behind.
+
+<!-- Lines of the box below for the commented-out section Multinomial Logistic Regression. To restore them, add before the Carseats lines:
+# Auto: region of origin; displacement in 100 cubic inches, weight in 1000 pounds
+auto <- ISLR2::Auto
+auto$origin <- factor(auto$origin, labels = c("American", "European", "Japanese"))
+auto$displacement <- auto$displacement / 100
+auto$weight <- auto$weight / 1000
+add after the attrition lines of the split:
+set.seed(1);   auto_idx <- stratified_split(auto$origin, 0.7)
+auto_train <- auto[auto_idx, ];    auto_test <- auto[-auto_idx, ]
+and add auto = nrow(auto_train) and nrow(auto_test) to the rbind() at the end.
+-->
+
+```{webr-r}
+#| label: data-webr
+#| autorun: true
+#| message: false
+#| warning: false
+
+library(ISLR2)
+library(modeldata)
+
+# sample a proportion prop of the rows of each class separately
+stratified_split <- function(y, prop) {
+  unlist(lapply(split(seq_along(y), y), function(rows) sample(rows, round(prop * length(rows)))))
+}
+
+# Default: income in thousands of dollars
+credit <- ISLR2::Default
+credit$income <- credit$income / 1000
+
+# attrition: ordered factors become ordinary factors
+data(attrition, package = "modeldata")
+is_ordered <- sapply(attrition, is.ordered)
+attrition[is_ordered] <- lapply(attrition[is_ordered], factor, ordered = FALSE)
+
+# Carseats: binary response High = "Yes" when Sales exceed 8 (thousand units)
+carseats <- ISLR2::Carseats
+carseats$High <- factor(ifelse(carseats$Sales > 8, "Yes", "No"))
+carseats$Sales <- NULL
+
+set.seed(123); att_idx <- stratified_split(attrition$Attrition, 0.8)
+set.seed(1);   car_idx <- sample(nrow(carseats), nrow(carseats) / 2)
+
+att_train <- attrition[att_idx, ]; att_test <- attrition[-att_idx, ]
+car_train <- carseats[car_idx, ];  car_test <- carseats[-car_idx, ]
+
+rbind(train = c(attrition = nrow(att_train), carseats = nrow(car_train)),
+      test  = c(nrow(att_test), nrow(car_test)))
+```
+
+:::{.callout-note appearance="minimal"}
+**Packages and commands.** The data come from **ISLR2** (`Default`, <!-- `Auto`, -->`Carseats`) and **modeldata** (`attrition`). `sapply(data, is.ordered)` finds the ordered factors and `factor(x, ordered = FALSE)` removes the ordering. `split(seq_along(y), y)` groups the rows by class, and `sample` draws from each group; negative indexing, `data[-idx, ]`, gives the test rows.
+:::
+
+## The Logistic Regression Model {#sec-logit-model}
+
+### Odds and Log-Odds {#sec-logit-odds}
+
+The logistic model is written in terms of two transformations of a probability. The **odds** of an event are the probability that it happens divided by the probability that it does not,
+$$
+\text{odds} = \frac{\pi}{1 - \pi} ,
+$$
+and take any value between $0$ and $\infty$. With $\pi = 0.2$ the odds are $0.2 / 0.8 = 1/4$: one person defaults for every four who do not. With $\pi = 0.9$ they are $9$. Solving for the probability gives $\pi = \text{odds} / (1 + \text{odds})$.
+
+The **log-odds**, or **logit**, is the logarithm of the odds,
+$$
+\text{logit}(\pi) = \log\left(\frac{\pi}{1 - \pi}\right) ,
+$$
+and takes any real value. It is $0$ when $\pi = 0.5$, negative below that and positive above. Throughout this chapter, $\log$ is the natural logarithm.
+
+```{r}
+#| label: odds-table
+#| fig-cap: "The odds and the log-odds as functions of the probability. The log-odds stretch the interval from 0 to 1 onto the whole real line, symmetrically around p = 0.5."
+#| fig-width: 8
+#| fig-height: 3.2
+p <- c(0.01, 0.05, 0.2, 0.5, 0.8, 0.95, 0.99)
+round(rbind(probability = p, odds = p / (1 - p), log_odds = log(p / (1 - p))), 3)
+
+p_grid <- seq(0.01, 0.99, length.out = 200)
+transforms <- data.frame(
+  probability = rep(p_grid, 2),
+  value = c(p_grid / (1 - p_grid), log(p_grid / (1 - p_grid))),
+  scale = rep(c("odds", "log-odds"), each = length(p_grid))
+)
+transforms$scale <- factor(transforms$scale, levels = c("odds", "log-odds"))
+ggplot(transforms, aes(probability, value)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~ scale, scales = "free_y") +
+  labs(y = NULL) +
+  theme_minimal()
+```
+
+The transformation is what makes a linear model possible. A linear function of the predictors can take any real value, and so can the log-odds, while a probability cannot.
+
+An **odds ratio** compares the odds in two groups. In the `Default` data:
+
+```{r}
+#| label: odds-ratio
+tab <- table(student = credit$student, default = credit$default)
+tab
+
+odds <- tab[, "Yes"] / tab[, "No"]
+odds
+odds["Yes"] / odds["No"]        # odds ratio
+```
+
+The odds of default are $127 / 2817 = 0.0451$ for students and $206 / 6850 = 0.0301$ for non-students, and their ratio is $0.0451 / 0.0301 = 1.50$: the odds of default are $50\%$ higher for students. An odds ratio of $1$ means no difference between the groups.
+
+:::{.callout-warning}
+**Odds, odds ratios and probabilities.** The quantity $\pi / (1 - \pi)$ is the *odds*. It is itself a ratio, of two probabilities, and is sometimes loosely called an "odds ratio", but in this book that name is kept for the ratio of two odds. An odds ratio is also not a ratio of probabilities. For a rare event the two are close: students default with probability $0.0431$ and non-students with probability $0.0292$, a ratio of $1.48$. For a common event they can be far apart: probabilities of $0.33$ and $0.11$ have a ratio of $3$, while their odds ratio is $4$.
+:::
+
+### The Model and the Logistic Function
+
+The **logistic regression model** assumes that the log-odds are a linear function of the predictors:
+$$
+\text{logit}(\pi) = \log\left(\frac{\pi}{1 - \pi}\right) = \beta_0 + \beta_1 x_1 + \cdots + \beta_k x_k .
+$$ {#eq-logit-model}
+Writing $\eta = \beta_0 + \beta_1 x_1 + \cdots + \beta_k x_k$ for the *linear predictor*, taking exponentials gives $\pi / (1 - \pi) = e^{\eta}$, and solving for $\pi$ gives the *logistic function*,
+$$
+\pi = \frac{e^{\eta}}{1 + e^{\eta}} = \frac{1}{1 + e^{-(\beta_0 + \beta_1 x_1 + \cdots + \beta_k x_k)}} .
+$$ {#eq-logistic-function}
+The two equations say the same thing. @eq-logistic-function is always between $0$ and $1$, whatever the values of the predictors. As $\eta$ goes from $-\infty$ to $\infty$, $\pi$ rises from $0$ to $1$ along an S-shaped curve, reaching $0.5$ where $\eta = 0$.
+
+```{r}
+#| label: logistic-curves
+#| fig-cap: "The logistic function for one predictor. A larger slope gives a steeper curve, and a change in the intercept moves the curve sideways without changing its shape."
+#| fig-width: 6
+#| fig-height: 3.5
+x <- seq(-6, 6, length.out = 200)
+logistic_curves <- data.frame(
+  x = rep(x, 3),
+  prob = c(plogis(x), plogis(3 * x), plogis(2 + x)),
+  coefficients = rep(c("intercept 0, slope 1", "intercept 0, slope 3", "intercept 2, slope 1"),
+                     each = length(x))
+)
+ggplot(logistic_curves, aes(x, prob, colour = coefficients)) +
+  geom_line(linewidth = 1) +
+  labs(y = "probability", colour = NULL) +
+  theme_minimal()
+```
+
+The model does not describe $Y$ itself, which is always $0$ or $1$, but the probability that $Y = 1$. Logistic regression is the simplest *generalised linear model*: a linear predictor, connected to the mean of the response by a *link function* (here the logit), with a distribution for the response (here the Bernoulli).
+
+### Fitting the Model with glm
+
+The `glm()` function of base R fits generalised linear models. Its simplified format is
+```{r}
+#| eval: false
+glm(formula, family = binomial, data, weights, subset, na.action = na.omit)
+```
+where:
+
+- `formula`: the response on the left of `~` and the predictors on the right; `.` means all other columns. The response can be a factor, in which case the *first* level is the failure and every other level a success; a vector of $0$s and $1$s; or, for grouped data, a two-column matrix `cbind(successes, failures)`.
+- `family`: the distribution and the link. `binomial` means `binomial(link = "logit")`; forgetting it fits an ordinary linear regression.
+- `data`: the data frame containing the variables.
+- `weights`, `subset`, `na.action`: observation weights, the rows to use, and how to treat missing values, as in `lm()`.
+
+The factor `default` has the levels `"No"` and `"Yes"`, so the model is for the probability of `"Yes"`.
+
+```{r}
+#| label: credit-balance
+credit_bal <- glm(default ~ balance, data = credit, family = binomial)
+summary(credit_bal)
+```
+
+The estimated model is
+$$
+\text{logit}(\hat{\pi}) = -10.6513 + 0.0055 \times \text{balance} .
+$$
+These are the coefficients of Table 4.1 of @james2021islr. The slope is positive: the higher the balance, the higher the probability of default. The column `z value` is the estimate divided by its standard error, and tests whether that coefficient is $0$ (@sec-logit-simple); here a value of $24.95$ leaves no doubt. The deviances, the AIC and the number of iterations of *Fisher scoring* are explained in the following sections.
+
+### The glm Object
+
+`glm()` returns an object of class `"glm"`, a list whose components hold everything that is known about the fit.
+
+```{r}
+#| label: glm-object
+class(credit_bal)
+names(credit_bal)
+```
+
+| Component | Contents |
+|:-----------------------|:---------------------------------------------------------------|
+| `coefficients` | the estimates $\hat{\beta}_0, \ldots, \hat{\beta}_k$; also `coef(fit)` |
+| `fitted.values` | the estimated probabilities $\hat{\pi}_i$; also `fitted(fit)` |
+| `linear.predictors` | the estimated log-odds $\hat{\eta}_i$ |
+| `residuals` | the *working* residuals $(y_i - \hat{\pi}_i) / (\hat{\pi}_i (1 - \hat{\pi}_i))$, not the ones usually wanted: use `residuals(fit, type = )` |
+| `deviance`, `null.deviance` | the residual deviance of the model and of the model with only an intercept |
+| `aic` | the Akaike information criterion; also `AIC(fit)` |
+| `weights`, `prior.weights` | the final working weights $\hat{\pi}_i (1 - \hat{\pi}_i)$, and the weights given by the user |
+| `iter`, `converged` | the number of iterations of the fitting algorithm, and whether it converged |
+| `y`, `model`, `family` | the response as $0$s and $1$s, the data used, and the family and link |
+| `df.residual`, `df.null` | the residual degrees of freedom of the two models |
+| `call`, `formula`, `terms` | the call and the model formula |
+
+Other quantities have functions of their own: `vcov(fit)` gives the estimated covariance matrix of the coefficients, and `logLik(fit)` the maximised log-likelihood.
+
+### Making Predictions
+
+To predict for a new customer we substitute into @eq-logistic-function. For a balance of $\$1\,000$ and of $\$2\,000$,
+$$
+\hat{\pi}(1000) = \frac{1}{1 + e^{-(-10.6513 + 0.0055 \times 1000)}} = 0.00575,
+\qquad
+\hat{\pi}(2000) = \frac{1}{1 + e^{-(-10.6513 + 0.0055 \times 2000)}} = 0.586 ,
+$$
+where the coefficient of `balance` must be used with more digits than are shown here. `predict()` does the same, with `type = "link"` for the log-odds (the default) and `type = "response"` for the probabilities:
+
+```{r}
+#| label: credit-predict
+new <- data.frame(balance = c(1000, 2000))
+predict(credit_bal, new)                       # log-odds
+predict(credit_bal, new, type = "response")    # probabilities
+```
+
+A customer with a balance of $\$1\,000$ has less than a $1\%$ chance of default, and one with a balance of $\$2\,000$ has about $59\%$.
+
+A qualitative predictor enters the model through a dummy variable. For `student`, R creates `studentYes`, equal to $1$ for students and $0$ otherwise:
+
+```{r}
+#| label: credit-student
+credit_stu <- glm(default ~ student, data = credit, family = binomial)
+round(summary(credit_stu)$coefficients, 4)
+
+predict(credit_stu, data.frame(student = c("Yes", "No")), type = "response")
+exp(coef(credit_stu))
+```
+
+With a single binary predictor the fitted probabilities are just the proportions in the two groups, $0.0431$ and $0.0292$. The exponential of the intercept is the odds for non-students, $0.0301$, and the exponential of the slope is the odds ratio of @sec-logit-odds, $1.50$. These are the numbers of Table 4.2 of @james2021islr.
+
+```{webr-r}
+#| label: logistic-webr
+#| autorun: false
+#| message: false
+#| warning: false
+library(ggplot2)
+
+# Try it: replace balance by income, or by student. Which predictor separates
+# the two groups best? Compare the z values.
+fit <- glm(default ~ balance, data = credit, family = binomial)
+round(summary(fit)$coefficients, 4)
+
+grid <- data.frame(balance = seq(0, 2700, length.out = 200))
+grid$prob <- predict(fit, grid, type = "response")
+ggplot(grid, aes(balance, prob)) +
+  geom_line(linewidth = 1) +
+  labs(y = "probability of default") +
+  theme_minimal()
+```
+
+### The Decision Boundary
+
+To classify an observation we choose a threshold $\tau$ and predict $Y = 1$ when $\hat{\pi} \geq \tau$. Since $\pi$ increases with $\eta$, this is the same as $\hat{\eta} \geq \text{logit}(\tau)$. The boundary between the two predicted classes is therefore the set of points where
+$$
+\hat{\beta}_0 + \hat{\beta}_1 x_1 + \cdots + \hat{\beta}_k x_k = \text{logit}(\tau) ,
+$$
+a straight line with two predictors, a plane with three, and a hyperplane in general. With the usual $\tau = 0.5$ the right-hand side is $0$. We draw the boundary for a model with all three predictors of `Default`, which @sec-logit-confounding examines in detail.
+
+```{r}
+#| label: decision-boundary
+#| fig-cap: "Decision boundaries of the model for balance, income and student status, for thresholds of 0.5 and 0.2. The boundaries are straight lines. They are nearly vertical because income hardly affects the prediction, and lie further to the right for students."
+#| fig-width: 8
+#| fig-height: 3.8
+credit_all <- glm(default ~ balance + income + student, data = credit, family = binomial)
+b <- coef(credit_all)
+boundary <- expand.grid(threshold = c(0.5, 0.2), student = c("No", "Yes"), income = range(credit$income))
+boundary$balance <- with(boundary, (qlogis(threshold) - b["(Intercept)"] - b["income"] * income -
+                                      b["studentYes"] * (student == "Yes")) / b["balance"])
+lowest_income <- boundary[boundary$income == min(boundary$income), ]
+data.frame(threshold = lowest_income$threshold, student = lowest_income$student,
+           balance = round(lowest_income$balance))
+boundary$threshold <- factor(boundary$threshold)
+
+ggplot(credit, aes(balance, income)) +
+  geom_point(aes(colour = default), size = 0.6, alpha = 0.5) +
+  geom_line(data = boundary, aes(linetype = threshold), linewidth = 0.8) +
+  facet_wrap(~ student, labeller = label_both) +
+  labs(x = "credit card balance ($)", y = "income ($1000s)") +
+  theme_minimal()
+```
+
+Compare this with the boxes of a classification tree. A tree can only draw boundaries parallel to the axes, while logistic regression draws a single oblique line. Which is better depends on the problem, as the Trees Versus Linear Models section of the previous chapter explained. Note also how much the threshold matters. At the lowest income in the data, a non-student is predicted to default above a balance of $\$1894$ with $\tau = 0.5$, and above $\$1653$ with $\tau = 0.2$, about $\$240$ lower; @sec-logit-threshold returns to this choice. A student can carry about $\$113$ more on either threshold. That seems to contradict the model with `student` alone, in which students default more often, and @sec-logit-confounding explains why.
+
+### Interpreting the Coefficients {#sec-logit-interpret}
+
+Differentiating the model with respect to a predictor $x_j$, with the other predictors held fixed, gives its effect on each of the three scales:
+$$
+\frac{d\,\text{logit}(\pi)}{dx_j} = \beta_j ,
+\qquad
+\frac{d}{dx_j}\left(\frac{\pi}{1 - \pi}\right) = \beta_j \frac{\pi}{1 - \pi} ,
+\qquad
+\frac{d\pi}{dx_j} = \beta_j \, \pi (1 - \pi) .
+$$
+Read from left to right:
+
+- **Log-odds.** A unit increase in $x_j$ adds $\beta_j$ to the log-odds, whatever the value of $x_j$. This is the scale on which the model is linear, but it is the hardest to think in.
+- **Odds.** A unit increase in $x_j$ *multiplies* the odds by $e^{\beta_j}$, since $e^{\eta + \beta_j} = e^{\eta} e^{\beta_j}$. The number $e^{\beta_j}$ is an odds ratio. It is constant, and above $1$ when $\beta_j > 0$ and below $1$ when $\beta_j < 0$.
+- **Probability.** The effect on the probability is not constant: it depends on $\pi$, and so on the values of all the predictors. Its sign is the sign of $\beta_j$, and its size is greatest where $\pi = 0.5$, where the slope is $\beta_j / 4$.
+
+For `balance` the coefficient is small because a single dollar is a small unit, so we consider an increase of $\$100$. The log-odds rise by $100 \times 0.0054989 = 0.55$, and the odds are multiplied by $e^{0.55} = 1.73$. The table shows what happens to the probability:
+
+```{r}
+#| label: interpret-balance
+b <- coef(credit_bal)["balance"]
+bal <- c(1000, 1500, 2000, 2500)
+p0 <- predict(credit_bal, data.frame(balance = bal), type = "response")
+p1 <- predict(credit_bal, data.frame(balance = bal + 100), type = "response")
+
+round(data.frame(balance    = bal,
+                 prob       = p0,
+                 prob_after = p1,
+                 change     = p1 - p0,
+                 slope      = 100 * b * p0 * (1 - p0),   # derivative, for an increase of 100
+                 odds_ratio = (p1 / (1 - p1)) / (p0 / (1 - p0))), 4)
+
+c(divide_by_4 = unname(100 * b / 4),
+  average_slope = unname(mean(100 * b * fitted(credit_bal) * (1 - fitted(credit_bal)))))
+```
+
+The odds ratio is $1.7331$ on every line. The change in probability goes from $0.0042$ at a balance of $\$1\,000$ to $0.1244$ at $\$2\,000$ and back down to $0.0178$ at $\$2\,500$. The same $\$100$ has a very different effect on a customer who is safe, on one who could go either way and on one who is almost certain to default.
+
+Two summaries of the effect on the probability are useful. Dividing the coefficient by $4$ gives the largest possible slope [@gelman2007data]: here $0.55 / 4 = 0.137$, so an extra $\$100$ raises the probability by at most about $14$ percentage points, close to the $0.133$ in the table at $\pi = 0.586$. The *average marginal effect* averages the slope over the observations in the data. It is only $0.012$, because most customers have a probability of default close to zero.
+
+### Maximum Likelihood Estimation {#sec-logit-mle}
+
+#### The Likelihood
+
+Least squares is not suitable here, because the variance of $Y$ changes with $\pi$. The coefficients are estimated instead by *maximum likelihood*: we choose the values of $\boldsymbol{\beta}$ under which the observed data are most probable.
+
+Suppose that, for each independent observational unit $i = 1, \ldots, n$, we have predictors $x_{i1}, \ldots, x_{ik}$ and a response $Y_i \sim \text{Bin}(1, \pi_i)$, with $\pi_i$ given by @eq-logistic-function. The probability of $y_i$ is $\pi_i^{y_i} (1 - \pi_i)^{1 - y_i}$, which is $\pi_i$ when $y_i = 1$ and $1 - \pi_i$ when $y_i = 0$. By independence, the *likelihood* is the product of these probabilities,
+$$
+L(\boldsymbol{\beta}) = \prod_{i=1}^{n} \pi_i^{y_i} (1 - \pi_i)^{1 - y_i}
+= \prod_{i=1}^{n} \left( \frac{1}{1 + e^{-\eta_i}} \right)^{y_i} \left( \frac{e^{-\eta_i}}{1 + e^{-\eta_i}} \right)^{1 - y_i} ,
+\qquad
+\eta_i = \beta_0 + \sum_{j=1}^{k} \beta_j x_{ij} .
+$$
+Taking logarithms and simplifying gives the *log-likelihood*,
+$$
+\ell(\boldsymbol{\beta}) = \sum_{i=1}^{n} \left[ y_i \log \pi_i + (1 - y_i) \log (1 - \pi_i) \right]
+= \sum_{i=1}^{n} \left[ y_i \, \eta_i - \log\left(1 + e^{\eta_i}\right) \right] .
+$$
+Minus the first form, divided by $n$, is the log-loss of @sec-metrics: maximising the likelihood is the same as minimising the log-loss on the training set. For binary data, the *deviance* reported by `glm()` is $-2\ell(\hat{\boldsymbol{\beta}})$.
+
+**Example**: six observations.
+
+| $x$ | $1$ | $2$ | $3$ | $4$ | $5$ | $6$ |
+|:----|---:|---:|---:|---:|---:|---:|
+| $y$ | $0$ | $0$ | $1$ | $0$ | $1$ | $1$ |
+
+With $\beta_0 = \beta_1 = 0$ every $\pi_i$ is $0.5$, and $\ell = 6 \log 0.5 = -4.159$. Any better choice of coefficients must give the observations with $y = 1$ a higher probability and those with $y = 0$ a lower one. The log-likelihood is a smooth hill with a single top:
+
+```{r}
+#| label: likelihood-surface
+#| fig-cap: "Contours of the log-likelihood for the six observations, with the maximum likelihood estimates marked. The hill is a long ridge, because many combinations of intercept and slope put the curve in nearly the same place."
+#| fig-width: 6
+#| fig-height: 4
+toy <- data.frame(x = 1:6, y = c(0, 0, 1, 0, 1, 1))
+toy_fit <- glm(y ~ x, data = toy, family = binomial)
+coef(toy_fit)
+logLik(toy_fit)
+
+loglik <- function(b0, b1) {
+  eta <- b0 + b1 * toy$x
+  sum(toy$y * eta - log(1 + exp(eta)))
+}
+c(at_zero = loglik(0, 0), at_mle = loglik(coef(toy_fit)[1], coef(toy_fit)[2]))
+
+surface <- expand.grid(b0 = seq(-14, 2, length.out = 120), b1 = seq(-0.5, 4, length.out = 120))
+surface$loglik <- mapply(loglik, surface$b0, surface$b1)
+
+ggplot(surface, aes(b0, b1)) +
+  geom_contour(aes(z = loglik), breaks = c(-2.6, -3, -3.5, -4, -5, -6, -8, -10), colour = "grey40") +
+  annotate("point", x = coef(toy_fit)[1], y = coef(toy_fit)[2], colour = "red", size = 3) +
+  labs(x = expression(beta[0]), y = expression(beta[1])) +
+  theme_minimal()
+```
+
+The maximum is at $\hat{\beta}_0 = -4.25$ and $\hat{\beta}_1 = 1.21$, where $\ell = -2.478$. The log-likelihood of the logistic model is concave, so it has no local maxima to get stuck in. @sec-logit-separation deals with the exception, when the maximum does not exist at all.
+
+Setting the derivatives of $\ell$ to zero gives the *score equations*, $\sum_{i=1}^{n} (y_i - \pi_i) \, x_{ij} = 0$ for $j = 0, 1, \ldots, k$, with $x_{i0} = 1$. They have no explicit solution, because $\pi_i$ depends on $\boldsymbol{\beta}$ through @eq-logistic-function, so `glm()` solves them numerically by **iteratively reweighted least squares** (IRLS), a form of the Newton–Raphson algorithm in which each step is a weighted least squares regression. For the logit link it coincides with the *Fisher scoring* reported by `summary()` [@hastie2009elements, Section 4.4.1; @mccullagh1989generalized].
+
+#### Properties of the Estimates
+
+For large $n$, the maximum likelihood estimator $\hat{\boldsymbol{\beta}}$ is approximately normal, with
+$$
+E(\hat{\boldsymbol{\beta}}) \approx \boldsymbol{\beta} ,
+\qquad
+\text{Cov}(\hat{\boldsymbol{\beta}}) \approx (\mathbf{X}'\mathbf{W}\mathbf{X})^{-1} ,
+$$
+where $\mathbf{X}$ is the $n \times (k + 1)$ matrix of predictors, with a first column of ones, and $\mathbf{W} = \text{diag}(\pi_i (1 - \pi_i))$. The standard errors in `summary()` are the square roots of the diagonal of this matrix, computed at the estimates. To see how large $n$ must be for these approximations, we estimate the slope on $1000$ simulated data sets of each size, from a model with $\beta_0 = -1$, $\beta_1 = 1$ and a standard normal predictor.
+
+```{r}
+#| label: sampling-distribution
+set.seed(1)
+simulate_mle <- function(n, reps = 1000) {
+  X <- cbind(1, rnorm(n))
+  p <- 1 / (1 + exp(-drop(X %*% c(-1, 1))))
+  est <- replicate(reps, {
+    fit <- suppressWarnings(glm.fit(X, rbinom(n, 1, p), family = binomial()))
+    unname(fit$coefficients[2])
+  })
+  c(n = n, mean = mean(est), sd = sd(est), theory_se = sqrt(solve(crossprod(X, p * (1 - p) * X))[2, 2]))
+}
+round(t(sapply(c(30, 100, 1000), simulate_mle)), 3)
+```
+
+With $n = 1000$ the theory works very well. With $n = 30$ the estimates are biased away from zero, with a mean of $1.27$, and much more variable than the theory says ($0.96$ against $0.59$), because a few data sets are nearly separated and give very large estimates (@sec-logit-separation). Standard errors, tests and confidence intervals deserve less trust when there are few observations, in particular of the rarer class.
+
+```{webr-r}
+#| label: mle-webr
+#| autorun: false
+
+# Try it: change y, for instance to c(0, 0, 0, 1, 1, 1). What happens to the
+# estimates and to the standard errors? Section "Separation" explains why.
+toy <- data.frame(x = 1:6, y = c(0, 0, 1, 0, 1, 1))
+fit <- glm(y ~ x, data = toy, family = binomial)
+round(summary(fit)$coefficients, 3)
+logLik(fit)
+```
+
+### Alternative Link Functions
+
+The logit is not the only function that maps probabilities to the real line. Any such function $g$ defines a model $g(\pi) = \eta$. Three alternatives are common:
+
+| Link | $g(\pi) = \eta$ | $\pi = g^{-1}(\eta)$ | R |
+|:------------|:--------------------------|:----------------------|:-------------------|
+| logit | $\log(\pi / (1 - \pi))$ | $1 / (1 + e^{-\eta})$ | `binomial("logit")` |
+| probit | $\Phi^{-1}(\pi)$ | $\Phi(\eta)$ | `binomial("probit")` |
+| complementary log-log | $\log(-\log(1 - \pi))$ | $1 - e^{-e^{\eta}}$ | `binomial("cloglog")` |
+| log-log | $-\log(-\log \pi)$ | $e^{-e^{-\eta}}$ | `binomial("cloglog")` for $1 - y$ |
+
+The *probit* arises if there is an unobserved normal variable and $Y = 1$ when it passes a threshold. It is almost the same curve as the logit, with lighter tails, and its coefficients are smaller, by a factor of about $1.6$ to $2$, since the logistic distribution has standard deviation $\pi / \sqrt{3} \approx 1.81$. The two *log-log* links are asymmetric: the complementary log-log approaches $1$ faster than it leaves $0$, and the log-log does the opposite. The complementary log-log has a natural use for events in discrete time, as it corresponds to a proportional hazards model. We fit all four to a model of `default` on `balance` and `student`.
+
+```{r}
+#| label: links
+#| fig-cap: "The inverse of the four link functions. The logit and probit curves are symmetric around the point where the probability is 0.5; the two log-log curves are not."
+#| fig-width: 6.5
+#| fig-height: 3.8
+#| warning: false
+eta <- seq(-5, 5, length.out = 300)
+inverse_links <- data.frame(
+  eta = rep(eta, 4),
+  prob = c(plogis(eta), pnorm(eta), 1 - exp(-exp(eta)), exp(-exp(-eta))),
+  link = rep(c("logit", "probit", "complementary log-log", "log-log"), each = length(eta))
+)
+ggplot(inverse_links, aes(eta, prob, colour = link)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = expression(eta), y = "probability", colour = NULL) +
+  theme_minimal()
+
+link_fits <- list(
+  logit   = glm(default ~ balance + student, data = credit, family = binomial("logit")),
+  probit  = glm(default ~ balance + student, data = credit, family = binomial("probit")),
+  cloglog = glm(default ~ balance + student, data = credit, family = binomial("cloglog")),
+  loglog  = glm(default == "No" ~ balance + student, data = credit, family = binomial("cloglog"))
+)
+round(t(sapply(link_fits, function(fit) c(coef(fit), AIC = AIC(fit)))), 4)
+
+new <- data.frame(balance = c(1000, 1500, 2000, 2500), student = "No")
+probs <- sapply(link_fits, predict, newdata = new, type = "response")
+probs[, "loglog"] <- 1 - probs[, "loglog"]       # that model is for "No"
+round(cbind(balance = new$balance, probs), 4)
+```
+
+The logit has the smallest AIC (smaller is better; @sec-logit-selection defines it), followed by the probit ($1589.5$), the complementary log-log ($1595.1$) and the log-log ($1632.0$). The probit coefficients are about half of the logit ones. The signs of the log-log coefficients are reversed, because that fit models the probability of `"No"`. The predicted probabilities are close for most customers, but differ at the extremes, for instance $0.67$ and $0.60$ at a balance of $\$2\,000$. In general the choice of link rarely makes much difference to the predictions unless the data are plentiful in the tails. The logit has the further advantage that its coefficients are odds ratios, and that interpretation is lost with any other link.
+
+```{webr-r}
+#| label: links-webr
+#| autorun: false
+
+# Try it: compare the links on the attrition data. Does the choice matter here?
+sapply(c("logit", "probit", "cloglog"), function(link)
+  AIC(glm(Attrition ~ OverTime + MonthlyIncome, data = att_train, family = binomial(link))))
+```
+
+:::{.callout-note appearance="minimal"}
+**Packages and commands.** `glm(formula, family = binomial, data)` fits the model and returns an object of class `"glm"`; `summary(fit)$coefficients` holds the table of estimates, standard errors, $z$ values and $p$-values. `coef`, `fitted`, `residuals`, `deviance` and `AIC` extract parts of the fit, `vcov(fit)` gives the estimated covariance matrix and `logLik(fit)` the maximised log-likelihood. `predict(fit, newdata, type = "response")` gives probabilities and `exp(coef(fit))` the odds ratios; the slope on the probability scale is computed from its definition, `b * p * (1 - p)`, with `p` from `predict()` or `fitted()`. `plogis(x)` is the logistic function and `qlogis(p)` the logit. `expand.grid` builds the combinations of values for the boundaries. `glm.fit(X, y, family = binomial())` is the fitting function behind `glm()`, faster inside a simulation, and `replicate` repeats it. `crossprod(X, w * X)` computes $\mathbf{X}'\mathbf{W}\mathbf{X}$ with $\mathbf{W}$ stored as a vector, and **ggplot2**'s `geom_contour` draws the contours. `binomial(link = "probit")` and `binomial(link = "cloglog")` change the link.
+:::
+
+## Goodness of Fit {#sec-logit-gof}
+
+Does the fitted model describe the data? In linear regression we look at the residuals. With a binary response this needs more care, because a residual cannot be small: $y_i$ is $0$ or $1$, and $\hat{\pi}_i$ is neither.
+
+### Residuals
+
+The two classical residuals both standardise $y_i - \hat{\pi}_i$ in some way. The **Pearson residual** divides it by its estimated standard deviation,
+$$
+e_i = \frac{y_i - \hat{\pi}_i}{\sqrt{\hat{\pi}_i (1 - \hat{\pi}_i)}} .
+$$
+The **deviance residual** is the signed square root of the contribution of the observation to the deviance,
+$$
+d_i = \text{sign}(y_i - \hat{\pi}_i) \sqrt{-2 \left[ y_i \log \hat{\pi}_i + (1 - y_i) \log(1 - \hat{\pi}_i) \right]} ,
+$$
+so that $\sum_i d_i^2$ is the residual deviance. It is tempting to check them against a normal distribution with a QQ plot, as in linear regression, but for binary data this does not work. For a given $\hat{\pi}_i$, a residual can only take two values, so the distribution of the residuals is nowhere near normal even if the model is exactly right. The normal approximation is valid for *grouped* data, in which each row counts many trials with the same predictors, and we will see that in @sec-logit-overdispersion.
+
+A way out is the **randomised quantile residual** [@dunn1996randomized]. Instead of a single value $F(y_i)$ of the fitted distribution function, we draw a random value $u_i$ uniformly between $F(y_i^-)$ and $F(y_i)$, that is, between $0$ and $1 - \hat{\pi}_i$ if $y_i = 0$ and between $1 - \hat{\pi}_i$ and $1$ if $y_i = 1$. Under the correct model $u_i$ is uniform on $(0, 1)$, and $r_i = \Phi^{-1}(u_i)$ is standard normal.
+
+```{r}
+#| label: residual-qq
+#| fig-cap: "Normal QQ plots of three kinds of residual for the model of default on balance, on 10 000 customers, with the line y = x. The Pearson and deviance residuals fall on two separate curves, one for each value of the response. Only the randomised quantile residuals are close to the line. Note the different vertical scales."
+#| fig-width: 8
+#| fig-height: 3.3
+quantile_residuals <- function(fit) {
+  p <- fitted(fit)
+  lower <- ifelse(fit$y == 1, 1 - p, 0)
+  upper <- ifelse(fit$y == 1, 1, 1 - p)
+  qnorm(runif(length(p), lower, upper))
+}
+
+set.seed(1)
+residual_types <- list("Pearson"             = residuals(credit_bal, type = "pearson"),
+                       "deviance"            = residuals(credit_bal, type = "deviance"),
+                       "randomised quantile" = quantile_residuals(credit_bal))
+
+round(t(sapply(residual_types, function(r)
+  c(min = min(r), median = median(r), max = max(r), sd = sd(r),
+    qq_correlation = cor(sort(r), qnorm(ppoints(length(r))))))), 3)
+
+residual_df <- do.call(rbind, lapply(names(residual_types), function(type)
+  data.frame(type = type, residual = unname(residual_types[[type]]))))
+residual_df$type <- factor(residual_df$type, names(residual_types))
+
+ggplot(residual_df, aes(sample = residual)) +
+  geom_abline(colour = "grey60") +
+  stat_qq(size = 0.5) +
+  facet_wrap(~ type, scales = "free_y") +
+  labs(x = "standard normal quantiles", y = "residual") +
+  theme_minimal()
+```
+
+The largest Pearson residual is $34$: a customer with a balance of only $\$652$ and an estimated probability of $0.0009$, who defaulted. The randomised quantile residuals have a standard deviation of $1.01$, and their QQ plot is a straight line. That is reassuring, but they are not very sensitive to specific faults, because the added randomness hides them.
+
+The deviance itself also fails as an overall test. For grouped data it can be compared with a chi-squared distribution. For binary data it cannot. Here $1596.5$ on $9998$ degrees of freedom would give a $p$-value of $1$, and in fact, for a model with an intercept, the deviance of binary data depends on the responses only through the fitted values [@mccullagh1989generalized, Section 4.4], so it contains no information about the agreement between the two:
+
+```{r}
+#| label: deviance-binary
+p_hat <- fitted(credit_bal)
+c(deviance = deviance(credit_bal),
+  from_fitted_values_only = -2 * sum(p_hat * qlogis(p_hat) + log(1 - p_hat)),
+  chi_squared_p_value = pchisq(deviance(credit_bal), df.residual(credit_bal), lower.tail = FALSE))
+```
+
+@boehmke2019hands note the same difficulty and refer to the alternatives of @harrell2015regression and to the *surrogate residuals* of @liu2018residuals (package **sure**).
+
+### Binned Residuals and Calibration
+
+A residual is uninformative alone, but the average of many is not. The **binned residual plot** [@gelman2007data] divides the observations into bins, by a predictor or by the fitted probability, and plots the mean of $y_i - \hat{\pi}_i$ in each bin with an approximate $\pm 2$ standard error band. A correct model gives means scattered around zero, about $95\%$ of them within the band, and a pattern shows that something is missing.
+
+The time spent at the company, in the training set of the `attrition` data, illustrates this. The share of employees who leave falls steeply in the first few years and then hardly changes, and a straight line on the log-odds scale cannot follow that.
+
+```{r}
+#| label: binned-residuals
+#| fig-cap: "Binned residuals against years at the company, with a band of two standard errors, for models that use the predictor as it stands and on a log scale. With the straight line on the log-odds scale, the newest employees leave much more often than predicted."
+#| fig-width: 8
+#| fig-height: 3.5
+binned_residuals <- function(fit, x, bins = 10) {
+  res <- residuals(fit, type = "response")          # y - fitted
+  g <- cut(x, unique(quantile(x, seq(0, 1, length.out = bins + 1))), include.lowest = TRUE)
+  data.frame(x = as.vector(tapply(x, g, mean)),
+             mean_residual = as.vector(tapply(res, g, mean)),
+             se = as.vector(tapply(res, g, sd) / sqrt(table(g))))
+}
+
+att_years     <- glm(Attrition ~ YearsAtCompany, data = att_train, family = binomial)
+att_log_years <- glm(Attrition ~ log1p(YearsAtCompany), data = att_train, family = binomial)
+c(AIC_linear = AIC(att_years), AIC_log = AIC(att_log_years))
+
+years <- att_train$YearsAtCompany
+binned <- rbind(
+  cbind(model = "YearsAtCompany",        binned_residuals(att_years, years)),
+  cbind(model = "log(1 + YearsAtCompany)", binned_residuals(att_log_years, years))
+)
+binned$model <- factor(binned$model, c("YearsAtCompany", "log(1 + YearsAtCompany)"))
+round(binned[binned$model == "YearsAtCompany", -1], 3)
+
+ggplot(binned, aes(x, mean_residual)) +
+  geom_ribbon(aes(ymin = -2 * se, ymax = 2 * se), fill = "grey85") +
+  geom_hline(yintercept = 0, colour = "grey50") +
+  geom_point() +
+  geom_line() +
+  facet_wrap(~ model) +
+  labs(x = "years at the company", y = "mean residual") +
+  theme_minimal()
+```
+
+In the first bin, employees with at most one year at the company, the mean residual is $+0.14$: they leave $14$ percentage points more often than the straight-line model predicts. Using the logarithm brings that down to $+0.06$, and the AIC falls from $1027.3$ to $1004.2$, although the bins at three to five years are still at the edge of the band. Logistic regression assumes linearity *on the log-odds scale*. It is not a statement about the probabilities, and it does need checking.
+
+Binning by the fitted probability gives a **calibration** check (@sec-metrics): within each bin, the share of observed events should be close to the mean predicted probability. The *Hosmer–Lemeshow test* [@hosmer1980goodness] turns this into a statistic. With $g$ groups of about equal size, containing $n_h$ observations with $O_h$ observed and $E_h$ expected events,
+$$
+\text{HL} = \sum_{h=1}^{g} \frac{(O_h - E_h)^2}{E_h (1 - E_h / n_h)} ,
+$$
+which is compared with a chi-squared distribution on $g - 2$ degrees of freedom.
+
+```{r}
+#| label: calibration-hl
+calibration_table <- function(prob, y, g = 10) {
+  group <- cut(prob, unique(quantile(prob, seq(0, 1, length.out = g + 1))), include.lowest = TRUE)
+  data.frame(n = as.vector(table(group)),
+             predicted = as.vector(tapply(prob, group, mean)),
+             observed = as.vector(tapply(y, group, mean)))
+}
+
+hosmer_lemeshow <- function(fit, g = 10) {
+  tab <- calibration_table(fitted(fit), fit$y, g)
+  O <- tab$n * tab$observed
+  E <- tab$n * tab$predicted
+  HL <- sum((O - E)^2 / (E * (1 - E / tab$n)))
+  c(HL = HL, df = nrow(tab) - 2, p_value = pchisq(HL, nrow(tab) - 2, lower.tail = FALSE))
+}
+
+round(calibration_table(fitted(credit_bal), credit_y), 4)
+round(rbind(credit_balance = hosmer_lemeshow(credit_bal),
+            years_linear   = hosmer_lemeshow(att_years),
+            years_log      = hosmer_lemeshow(att_log_years)), 4)
+```
+
+The model for `Default` is very well calibrated: in the top group the mean predicted probability is $0.265$ and $26.9\%$ defaulted, and the test does not reject ($\text{HL} = 4.29$, $p = 0.83$). The straight-line model for the years at the company is clearly rejected ($p < 0.0001$). The logarithm is a large improvement but the test still rejects at the $5\%$ level ($p = 0.04$), so the model could be improved further. The test depends on the number of groups and has little power in small samples, so a non-significant result does not prove a good fit. The table is more informative than the $p$-value.
+
+### Pseudo-$R^2$ {#sec-logit-pseudo-r2}
+
+There is no single analogue of the $R^2$ of linear regression. Three common ones are:
+
+- the **squared correlation** between the responses and the fitted probabilities, $\text{corr}(\mathbf{y}, \hat{\boldsymbol{\pi}})^2$;
+- **McFadden's** $R^2$ [@mcfadden1974conditional], $(L_0 - L_M) / L_0$, where $L_M$ is the log-likelihood of the model and $L_0$ the log-likelihood with $\pi_i = \bar{y}$, the proportion of events, for every observation;
+- **Efron's** $R^2$ [@efron1978regression], which compares squared errors with those of the mean,
+$$
+1 - \frac{\sum_{i=1}^{n} (y_i - \hat{\pi}_i)^2}{\sum_{i=1}^{n} (y_i - \bar{y})^2} .
+$$
+
+We compute them for three models of `Default` and for two new models fitted to the training set of `attrition`: one with monthly income and overtime, and one with all the predictors except `Department`, with $56$ coefficients, which is the main model of the following sections. @sec-logit-collinearity explains why `Department` is left out.
+
+```{r}
+#| label: attrition-models
+att_both  <- glm(Attrition ~ MonthlyIncome + OverTime, data = att_train, family = binomial)
+att_model <- glm(Attrition ~ . - Department, data = att_train, family = binomial)
+
+round(summary(att_both)$coefficients, 6)
+```
+
+Income and overtime are both strongly significant in the smaller model, with $z$ values of $-5.14$ and $8.30$. For all five models:
+
+```{r}
+#| label: pseudo-r2
+pseudo_r2 <- function(fit) {
+  y <- fit$y
+  p <- fitted(fit)
+  L_M <- as.numeric(logLik(fit))
+  L_0 <- sum(y * log(mean(y)) + (1 - y) * log(1 - mean(y)))
+  c(L_M = L_M, L_0 = L_0, corr_squared = cor(y, p)^2, McFadden = (L_0 - L_M) / L_0,
+    Efron = 1 - sum((y - p)^2) / sum((y - mean(y))^2))
+}
+round(rbind(default_student = pseudo_r2(credit_stu),
+            default_balance = pseudo_r2(credit_bal),
+            default_all     = pseudo_r2(credit_all),
+            attrition_both  = pseudo_r2(att_both),
+            attrition_model = pseudo_r2(att_model)), 3)
+```
+
+For the model on `balance`, $L_M = -798.2$ and $L_0 = -1460.3$, so McFadden's $R^2$ is $(-1460.3 + 798.2) / (-1460.3) = 0.453$. Within a data set the three measures rank these models in the same order, but they should not be compared across data sets: the attrition model has the largest squared correlation in the table, and not the largest McFadden's $R^2$. Their values should not be read like the $R^2$ of a linear regression: since $y_i$ is $0$ or $1$ and $\hat{\pi}_i$ is not, the squared correlation and Efron's measure stay well below $1$ even for a model with the correct probabilities. They are also computed on the training data, so they can only increase with more predictors: the jump from $0.097$ to $0.348$ in McFadden's $R^2$ for attrition comes with $53$ more coefficients.
+
+**What counts as a good value?** McFadden's $R^2$ runs much lower than the $R^2$ of a linear regression. As a rough guide, values of $0.2$ to $0.4$ are taken to indicate an excellent fit [@mcfadden1979quantitative; @louviere2000stated], a range that simulations by @domencich1975urban equated to $0.7$ to $0.9$ for a linear model. Applied to the models above:
+
+| McFadden's $R^2$ | Quality of the fit | Models in the table above |
+|:----------------|:------------------------------------------|:------------------------------------|
+| below $0.2$ | below the excellent range; the closer to $0$, the weaker the fit | `default_student` ($0.004$), `attrition_both` ($0.097$) |
+| $0.2$ to $0.4$ | excellent | `attrition_model` ($0.348$) |
+| above $0.4$ | above the range of the guide: a very strong fit, worth checking for separation (@sec-logit-separation) | `default_balance` ($0.453$), `default_all` ($0.462$) |
+
+Only the middle row is the published guide; the other two are our reading of it. It is a guide and not a test, and the correspondence with a linear $R^2$ depends on the data. There is no generally accepted scale for the squared correlation or for Efron's measure, which are best used to compare models fitted to the same data.
+
+```{webr-r}
+#| label: gof-webr
+#| autorun: false
+#| message: false
+#| warning: false
+library(ggplot2)
+
+binned_residuals <- function(fit, x, bins = 10) {
+  res <- residuals(fit, type = "response")
+  g <- cut(x, unique(quantile(x, seq(0, 1, length.out = bins + 1))), include.lowest = TRUE)
+  data.frame(x = as.vector(tapply(x, g, mean)),
+             mean_residual = as.vector(tapply(res, g, mean)),
+             se = as.vector(tapply(res, g, sd) / sqrt(table(g))))
+}
+
+# Try it: replace Age by TotalWorkingYears, MonthlyIncome or DistanceFromHome.
+# Which of them are not linear on the log-odds scale? Try log1p() or poly(x, 2).
+fit <- glm(Attrition ~ Age, data = att_train, family = binomial)
+ggplot(binned_residuals(fit, att_train$Age), aes(x, mean_residual)) +
+  geom_ribbon(aes(ymin = -2 * se, ymax = 2 * se), fill = "grey85") +
+  geom_hline(yintercept = 0, colour = "grey50") +
+  geom_point() +
+  labs(x = "Age", y = "mean residual") +
+  theme_minimal()
+AIC(fit)
+```
+
+:::{.callout-note appearance="minimal"}
+**Packages and commands.** `residuals(fit, type = )` gives the `"pearson"`, `"deviance"` (the default) and `"response"` residuals; `fit$residuals` holds the working residuals, which are something else. `cut` with `quantile` forms the bins, and `tapply` computes within them. `qnorm(runif(n, lower, upper))` gives the randomised quantile residuals, also available as `qresiduals()` in **statmod**. `fit$y` holds the response as $0$s and $1$s, and **ggplot2**'s `stat_qq` draws the QQ plots. `log1p(x)` computes $\log(1 + x)$, which is safe when $x$ can be $0$. In a formula, `. - x` means all the other columns except `x`.
+:::
+
+## Feature Interpretation, Hypothesis Tests and Confidence Intervals {#sec-logit-inference}
+
+### Feature Interpretation {#sec-logit-features}
+
+**Which predictors matter?** The usual measure of importance for a linear model is the absolute value of the $z$ statistic of each coefficient, which is what **vip** reports for a `glm` [@greenwell2020vip].
+
+```{r}
+#| label: vip-glm
+#| fig-cap: "The 15 coefficients of the attrition model with the largest absolute z statistic."
+#| fig-width: 6.5
+#| fig-height: 4.2
+vip(att_model, num_features = 15)
+```
+
+As @boehmke2019hands find, `OverTime` stands out, followed by the satisfaction with the environment and with the job. The plot has a weakness. A factor with $L$ levels enters the model through $L - 1$ dummy variables, each comparing one level with the first level, the *reference*. Its importance is therefore scattered over several bars, and depends on which level is the reference. `drop1()` ranks whole predictors instead, by the likelihood ratio test for removing each one (@sec-logit-selection):
+
+```{r}
+#| label: drop1-importance
+tests <- drop1(att_model, test = "Chisq")
+tests <- tests[order(tests$`Pr(>Chi)`), c("Df", "LRT", "Pr(>Chi)")]
+head(tests[!is.na(tests$LRT), ], 10)
+round(exp(coef(att_model)[c("OverTimeYes", "NumCompaniesWorked", "DistanceFromHome")]), 3)
+```
+
+Overtime is well ahead ($\text{LRT} = 92.8$), with an odds ratio of $7.5$, larger than the $e^{1.387} = 4.0$ of the model with only income and overtime, because the other predictors are now held fixed. Each additional company worked for multiplies the odds by $1.21$, and each unit of distance from home by $1.05$.
+
+**How do they matter?** The *partial dependence plot* of the previous chapter averages the predictions as one predictor varies, with the others kept at their observed values. For a logistic regression, the log-odds are a straight line in each numeric predictor by construction, but the plot on the probability scale need not be.
+
+```{r}
+#| label: partial-dependence
+#| fig-cap: "Partial dependence of the probability of leaving on the number of companies worked for and on the distance from home, in the attrition model."
+#| fig-width: 8
+#| fig-height: 3.3
+partial_dependence <- function(model, data, var, grid = NULL) {
+  x <- data[[var]]
+  if (is.null(grid)) grid <- if (is.factor(x)) levels(x) else pretty(x, 20)
+  pd <- sapply(grid, function(v) {
+    data[[var]] <- if (is.factor(x)) factor(v, levels = levels(x)) else v  # same value for everyone
+    mean(predict(model, data, type = "response"))
+  })
+  data.frame(variable = var, value = grid, prediction = pd, row.names = NULL)
+}
+
+pd <- rbind(partial_dependence(att_model, att_train, "NumCompaniesWorked"),
+            partial_dependence(att_model, att_train, "DistanceFromHome"))
+ggplot(pd, aes(value, prediction)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~ variable, scales = "free_x") +
+  labs(x = NULL, y = "average predicted probability") +
+  theme_minimal()
+
+partial_dependence(att_model, att_train, "OverTime")
+partial_dependence(att_model, att_train, "EnvironmentSatisfaction")
+```
+
+The average predicted probability of leaving rises from $0.12$ when `NumCompaniesWorked` is $0$ to $0.29$ when it is $9$, and from $0.13$ to $0.25$ as `DistanceFromHome` goes from $1$ to $29$. Holding the other predictors at their observed values, overtime raises it from $0.10$ to $0.31$. For satisfaction with the environment the plot shows something a straight line could not: all of the effect lies in the lowest level, with $0.28$ for `Low` and $0.13$ to $0.14$ for the others, which is why treating it as a factor rather than a number was the right choice.
+
+:::{.callout-warning}
+**Association is not causation.** These are associations in observational data. An odds ratio of $7.5$ for overtime does not mean that abolishing overtime would reduce departures by that much. Employees who work overtime may differ in other ways, and departures may affect overtime as well: colleagues of those who left have to cover their work. The confounding in the `Default` data (@sec-logit-confounding) shows how far a coefficient can move when another variable is added, and there may always be a variable that nobody measured.
+:::
+
+### Testing Linear Hypotheses {#sec-logit-wald}
+
+The normal approximation of the estimates (@sec-logit-mle) leads directly to tests. We start with a hypothesis about a single coefficient, which is the test reported in the output of `glm()`, and then turn to any linear combination of the coefficients.
+
+#### Simple Linear Hypotheses {#sec-logit-simple}
+
+The simplest linear hypothesis fixes one coefficient at a given value, $H_0: \beta_j = b$. The usual case is $b = 0$: the predictor $x_j$ has no effect on the log-odds once the other predictors are in the model or, equivalently, its odds ratio $e^{\beta_j}$ is $1$. Since $\hat{\beta}_j$ is approximately normal, under $H_0$, for large $n$,
+$$
+z = \frac{\hat{\beta}_j - b}{\text{se}(\hat{\beta}_j)} \ \dot{\sim}\ N(0, 1) ,
+$$
+where $\text{se}(\hat{\beta}_j)$ is the square root of the diagonal element of $\widehat{\text{Cov}}(\hat{\boldsymbol{\beta}})$ for that coefficient. The two-sided $p$-value is $2[1 - \Phi(|z|)]$, and $H_0$ is rejected at level $\alpha$ when $|z| > z_{1 - \alpha/2}$, which is $1.96$ for $\alpha = 0.05$. This is the *$z$ test*.
+
+**The output table of `glm()`** reports this test for every coefficient, with $b = 0$. It is the table that `summary(fit)` prints under `Coefficients:`, with stars for the significance levels, and `summary(fit)$coefficients` holds it as a matrix. For the model with all three predictors of `Default`, it gives the coefficients of Table 4.3 of @james2021islr:
+
+```{r}
+#| label: credit-all-table
+round(summary(credit_all)$coefficients, 4)
+```
+
+Each column is a step of the test:
+
+| Column | Contents | In R |
+|:-------------|:------------------------------------------|:----------------------------------|
+| `Estimate` | the estimate $\hat{\beta}_j$ | `coef(fit)` |
+| `Std. Error` | its standard error $\text{se}(\hat{\beta}_j)$ | `sqrt(diag(vcov(fit)))` |
+| `z value` | the statistic for $b = 0$, $z = \hat{\beta}_j / \text{se}(\hat{\beta}_j)$ | `est / se` |
+| `Pr(>|z|)` | the two-sided $p$-value, $2[1 - \Phi(|z|)]$ | `2 * pnorm(abs(z), lower.tail = FALSE)` |
+
+Computed from these definitions, the columns agree with the table:
+
+```{r}
+#| label: z-test-by-hand
+est <- coef(credit_all)
+se  <- sqrt(diag(vcov(credit_all)))
+z   <- est / se
+p   <- 2 * pnorm(abs(z), lower.tail = FALSE)
+round(cbind(Estimate = est, "Std. Error" = se, "z value" = z, "Pr(>|z|)" = p), 4)
+
+all.equal(cbind(est, se, z, p), summary(credit_all)$coefficients, check.attributes = FALSE)
+```
+
+For `student`, $z = -0.6468 / 0.2363 = -2.74$ and $p = 2[1 - \Phi(2.7376)] = 0.0062$. R divides before rounding, so the rounded columns do not always reproduce the ratio: for `balance` they would give $0.0057 / 0.0002 = 28.5$ and not $24.74$. The table has a $z$ and not the $t$ of `lm()` because the variance of a binomial response is determined by $\pi$, so there is no dispersion to estimate. That is what the line `Dispersion parameter for binomial family taken to be 1` of `summary()` says, and @sec-logit-overdispersion shows the case in which it is estimated and a $t$ appears.
+
+Read line by line, the table says:
+
+- `balance`: with $z = 24.74$ and $p < 0.0001$, $H_0$ is clearly rejected. A higher balance goes with higher odds of default.
+- `income`: with $z = 0.37$ and $p = 0.71$, $H_0$ is not rejected. The data give no evidence that income adds anything once the balance and student status are known, which is not the same as proving that its effect is zero.
+- `studentYes`: with $z = -2.74$ and $p = 0.0062$, $H_0$ is rejected at the $5\%$ and $1\%$ levels. For a given balance and income, students have lower odds of default than non-students.
+- `(Intercept)`: this tests whether the log-odds are $0$, that is $\pi = 0.5$, when every predictor is $0$. It is hardly ever of interest.
+
+Each line tests one coefficient *with the other predictors in the model*, so the answer can change with the model. On its own, `student` has $z = 3.52$, with the opposite sign, and @sec-logit-confounding explains why.
+
+The table only covers $b = 0$. For any other value, the statistic is computed from the estimate and its standard error. Does being a student halve the odds of default, for a given balance and income? That is $H_0: e^{\beta_{\text{student}}} = 0.5$, or $\beta_{\text{student}} = \log 0.5 = -0.693$:
+
+```{r}
+#| label: z-test-other-value
+z_half <- (est["studentYes"] - log(0.5)) / se["studentYes"]
+c(z = unname(z_half), p_value = unname(2 * pnorm(abs(z_half), lower.tail = FALSE)))
+```
+
+With $z = 0.20$ and $p = 0.84$, the data are compatible with a halving of the odds, as they are with other values close to it, which is what the confidence interval of @sec-logit-ci measures.
+
+#### General Linear Hypotheses
+
+Any hypothesis that is linear in the coefficients can be written
+$$
+H_0: \mathbf{H}'\boldsymbol{\beta} = \mathbf{b} ,
+$$
+where $\mathbf{H}$ is a matrix with one row per coefficient and one column per restriction. Under $H_0$, for large $n$, the *Wald statistic* has a chi-squared distribution:
+$$
+W = \left(\mathbf{H}'\hat{\boldsymbol{\beta}} - \mathbf{b}\right)' \left(\mathbf{H}' \widehat{\text{Cov}}(\hat{\boldsymbol{\beta}}) \mathbf{H}\right)^{-1} \left(\mathbf{H}'\hat{\boldsymbol{\beta}} - \mathbf{b}\right) \ \dot{\sim}\ \chi^2_{\text{rank}(\mathbf{H})} .
+$$
+A simple hypothesis is the special case of a single restriction: $\mathbf{H}$ is a column with a $1$ in the position of that coefficient, and then $W = z^2$. We give three examples, computed from the formula. The first two use the model with all three predictors of `Default`. The third uses a factor: `BusinessTravel` has the levels `Non-Travel`, which is the reference, `Travel_Frequently` and `Travel_Rarely`.
+
+```{r}
+#| label: wald
+wald_test <- function(fit, H, b = rep(0, ncol(H))) {
+  r <- t(H) %*% coef(fit) - b
+  W <- drop(t(r) %*% solve(t(H) %*% vcov(fit) %*% H) %*% r)
+  df <- qr(H)$rank
+  c(W = W, df = df, p_value = pchisq(W, df, lower.tail = FALSE))
+}
+
+# 1. student alone, in credit_all (coefficients: intercept, balance, income, student)
+wald_test(credit_all, cbind(c(0, 0, 0, 1)))
+unname(summary(credit_all)$coefficients["studentYes", "z value"]^2)
+
+# 2. income and student together: two restrictions
+wald_test(credit_all, cbind(c(0, 0, 1, 0), c(0, 0, 0, 1)))
+
+# 3. do those who travel frequently and rarely have the same coefficient?
+att_travel <- glm(Attrition ~ BusinessTravel + OverTime + MonthlyIncome, data = att_train, family = binomial)
+names(coef(att_travel))
+wald_test(att_travel, cbind(c(0, 1, -1, 0, 0)))
+```
+
+The first test reproduces the $z$ value of the summary: $(-2.7376)^2 = 7.49$. The second rejects the hypothesis that neither income nor student status adds anything to the balance ($W = 23.6$ on $2$ degrees of freedom). The third is a comparison that the summary does not give directly: frequent and occasional travellers differ ($W = 8.69$, $p = 0.003$).
+
+### Confidence Intervals {#sec-logit-ci}
+
+For a single coefficient, the Wald interval at level $1 - \alpha$ is $\hat{\beta}_j \pm z_{1 - \alpha/2} \, \text{se}(\hat{\beta}_j)$, and taking exponentials gives an interval for the odds ratio. `confint.default()` computes it. `confint()` computes instead a *profile-likelihood* interval, which does not assume that the log-likelihood is quadratic around its maximum and is generally preferred, although with this many observations the two are nearly identical.
+
+```{r}
+#| label: confint
+#| message: false
+round(confint.default(credit_all), 4)      # Wald
+round(confint(credit_all), 4)              # profile likelihood
+round(exp(confint.default(credit_all))["studentYes", ], 3)
+```
+
+We are $95\%$ confident that being a student, for a given balance and income, multiplies the odds of default by a factor of between $0.33$ and $0.83$. The interval for `income` contains $0$, in agreement with its $z$ test ($p = 0.71$).
+
+For the **probability at a point** $\mathbf{x} = (1, x_1, \ldots, x_k)$, the interval is built on the log-odds, where the normal approximation is best:
+$$
+\mathbf{x}'\hat{\boldsymbol{\beta}} + z_{\alpha/2} \sqrt{\mathbf{x}' \widehat{\text{Cov}}(\hat{\boldsymbol{\beta}}) \mathbf{x}}
+\ \leq \ \text{logit}(\pi) \ \leq \
+\mathbf{x}'\hat{\boldsymbol{\beta}} + z_{1 - \alpha/2} \sqrt{\mathbf{x}' \widehat{\text{Cov}}(\hat{\boldsymbol{\beta}}) \mathbf{x}} .
+$$
+Note that $z_{\alpha/2}$ is negative. Applying the logistic function to the two limits gives an interval for $\pi$. For a balance of $\$2\,000$:
+
+```{r}
+#| label: ci-probability
+#| fig-cap: "Estimated probability of default against balance, with a 95% pointwise confidence interval computed on the log-odds scale."
+#| fig-width: 6.5
+#| fig-height: 3.8
+x0  <- c(1, 2000)
+eta <- sum(x0 * coef(credit_bal))
+se  <- sqrt(drop(t(x0) %*% vcov(credit_bal) %*% x0))
+limits <- eta + c(-1, 1) * qnorm(0.975) * se
+c(eta = eta, se = se, lower = limits[1], upper = limits[2])
+c(prob = plogis(eta), lower = plogis(limits[1]), upper = plogis(limits[2]))
+
+# predict() gives the same, with se.fit = TRUE
+pred <- predict(credit_bal, data.frame(balance = 2000), se.fit = TRUE)
+c(fit = unname(pred$fit), se = unname(pred$se.fit))
+
+grid <- data.frame(balance = seq(500, 2700, length.out = 200))
+pred <- predict(credit_bal, grid, se.fit = TRUE)
+grid$prob  <- plogis(pred$fit)
+grid$lower <- plogis(pred$fit - qnorm(0.975) * pred$se.fit)
+grid$upper <- plogis(pred$fit + qnorm(0.975) * pred$se.fit)
+ggplot(grid, aes(balance, prob)) +
+  geom_ribbon(aes(ymin = lower, ymax = upper), fill = "grey80") +
+  geom_line(linewidth = 0.8) +
+  labs(x = "credit card balance ($)", y = "probability of default") +
+  theme_minimal()
+```
+
+The interval on the log-odds scale, from $0.132$ to $0.561$, becomes $(0.533, 0.637)$ around the estimate of $0.586$. Working on this scale has two advantages: the limits always lie between $0$ and $1$, and they are not symmetric around the estimate when they should not be. At a balance of $\$1\,000$ the same computation gives $0.00575$ with an interval of $(0.0043, 0.0077)$.
+
+```{webr-r}
+#| label: inference-webr
+#| autorun: false
+
+wald_test <- function(fit, H, b = rep(0, ncol(H))) {
+  r <- t(H) %*% coef(fit) - b
+  W <- drop(t(r) %*% solve(t(H) %*% vcov(fit) %*% H) %*% r)
+  df <- qr(H)$rank
+  c(W = W, df = df, p_value = pchisq(W, df, lower.tail = FALSE))
+}
+
+fit <- glm(Attrition ~ BusinessTravel + OverTime + MonthlyIncome, data = att_train, family = binomial)
+names(coef(fit))
+
+# Try it: test that BusinessTravel does not matter at all (two restrictions),
+# and compare with the likelihood ratio test of drop1(fit, test = "Chisq")
+H <- cbind(c(0, 1, 0, 0, 0), c(0, 0, 1, 0, 0))
+wald_test(fit, H)
+```
+
+:::{.callout-note appearance="minimal"}
+**Packages and commands.** **vip**'s `vip(fit, num_features = )` plots the importance of a `glm`, and `vi(fit)` returns it as a table, with the sign of each coefficient. `drop1(fit, test = "Chisq")` gives the test for each predictor. `partial_dependence` is the function of the previous chapter, adapted to probabilities and to factors. `summary(fit)$coefficients` holds the table of $z$ tests; `sqrt(diag(vcov(fit)))` gives the standard errors, `pnorm(abs(z), lower.tail = FALSE)` the tail probability of the $p$-value, and `all.equal(x, y, check.attributes = FALSE)` compares two sets of numbers. The Wald test is a short base-R function: `vcov(fit)` gives the covariance matrix, `qr(H)$rank` the rank of $\mathbf{H}$ and `pchisq` the $p$-value. `confint.default(fit)` computes Wald intervals and `confint(fit)` profile-likelihood intervals. `predict(fit, newdata, se.fit = TRUE)` returns the log-odds and their standard errors, and **car**'s `linearHypothesis()` tests general linear hypotheses.
+:::
+
+## Model Selection {#sec-logit-selection}
+
+**The likelihood ratio test** compares a model with a simpler model nested in it, obtained by setting some of its coefficients to zero. If $L_0$ is the maximised log-likelihood of the simpler model and $L_M$ that of the larger model, then under the hypothesis that the simpler model holds,
+$$
+G = -2 (L_0 - L_M) \ \dot{\sim}\ \chi^2_{d} ,
+$$
+where $d$ is the difference between their numbers of parameters. $G$ is also the difference between their deviances, and it is never negative, because the larger model fits at least as well. The test applies only to nested models.
+
+**The Akaike information criterion** [@akaike1974new] can also compare models that are not nested. With $p = k + 1$ estimated parameters, including the intercept,
+$$
+\text{AIC} = -2 (L_M - p) = -2 L_M + 2p .
+$$
+The first term rewards the fit and the second penalises the number of parameters, and the model with the smallest AIC is preferred. Only differences in AIC matter, and only between models fitted to the same observations. The *Bayesian information criterion*, $\text{BIC} = -2 L_M + p \log n$, penalises parameters more heavily when $n$ is large, and so tends to choose smaller models.
+
+```{r}
+#| label: lrt-aic
+credit_bs <- glm(default ~ balance + student, data = credit, family = binomial)
+
+# likelihood ratio test of balance against balance + income + student
+G <- -2 * (as.numeric(logLik(credit_bal)) - as.numeric(logLik(credit_all)))
+c(G = G, p_value = pchisq(G, df = 2, lower.tail = FALSE))
+anova(credit_bal, credit_all, test = "Chisq")
+
+# AIC from the definition: four parameters
+-2 * (as.numeric(logLik(credit_all)) - 4)
+
+round(cbind(AIC(credit_stu, credit_bal, credit_bs, credit_all),
+            BIC = BIC(credit_stu, credit_bal, credit_bs, credit_all)$BIC), 1)
+```
+
+The likelihood ratio statistic of $24.9$ on $2$ degrees of freedom agrees with the Wald statistic of $23.6$ in @sec-logit-inference. In large samples the two are close; where they differ, the likelihood ratio test is preferred, and in @sec-logit-separation we will see the Wald test fail completely. By AIC and by BIC the best of the four models is the one with `balance` and `student`. Income earns no place.
+
+**Sequential and partial tests.** `anova(fit, test = "Chisq")` adds the terms one at a time, in the order of the formula, and `drop1(fit, test = "Chisq")` removes each one from the complete model. They answer different questions:
+
+```{r}
+#| label: anova-drop1
+anova(credit_all, test = "Chisq")
+drop1(credit_all, test = "Chisq")
+```
+
+`anova()` finds `income` highly significant ($p < 0.0001$), because at that point `student` is not yet in the model, and `income` partly stands in for it: students have much lower incomes. `drop1()` shows that income adds nothing to the other two ($p = 0.71$). For a factor, `drop1()` tests all of its dummy variables together, whereas the $z$ test of one dummy only compares that level with the reference.
+
+**Stepwise selection.** With many predictors, `step()` automates the search: starting from the complete model, it repeatedly removes the term whose removal lowers the AIC most, and stops when no removal helps.
+
+```{r}
+#| label: stepwise
+att_step <- step(att_model, trace = 0)
+
+setdiff(attr(terms(att_model), "term.labels"), attr(terms(att_step), "term.labels"))
+c(coefficients_model = length(coef(att_model)), coefficients_step = length(coef(att_step)),
+  AIC_model = AIC(att_model), AIC_step = AIC(att_step),
+  BIC_model = BIC(att_model), BIC_step = BIC(att_step))
+```
+
+The search removes eight predictors and $11$ coefficients: `Education`, `HourlyRate`, `JobLevel`, `MonthlyIncome`, `MonthlyRate`, `PercentSalaryHike`, `PerformanceRating` and `StockOptionLevel`. The AIC falls from $790.6$ to $771.2$. Notice that `MonthlyIncome` goes, although it was strongly significant in the model with overtime: its effect is carried by `JobRole` and the other predictors that remain.
+
+:::{.callout-warning}
+**Tests after selection are too optimistic.** The $p$-values and confidence intervals of a model chosen by a search do not take the search into account. They were computed as if the model had been fixed in advance, and they are systematically too favourable to the variables that survived. As with every step that learns from data (@sec-splitting), the selection must also be repeated inside each fold of a cross-validation if its result is to be honest. @sec-logit-cv shows what happens otherwise.
+:::
+
+```{webr-r}
+#| label: selection-webr
+#| autorun: false
+
+# Try it: which model has the lowest AIC? And the lowest BIC? Add other
+# predictors, and interactions such as OverTime:MaritalStatus.
+m1 <- glm(Attrition ~ OverTime, data = att_train, family = binomial)
+m2 <- glm(Attrition ~ OverTime + MaritalStatus, data = att_train, family = binomial)
+m3 <- glm(Attrition ~ OverTime + MaritalStatus + JobRole, data = att_train, family = binomial)
+
+anova(m1, m2, m3, test = "Chisq")
+cbind(AIC(m1, m2, m3), BIC = BIC(m1, m2, m3)$BIC)
+drop1(m3, test = "Chisq")
+```
+
+:::{.callout-note appearance="minimal"}
+**Packages and commands.** `anova(fit1, fit2, test = "Chisq")` gives the likelihood ratio test of nested models; with a single model it gives sequential tests. `drop1(fit, test = "Chisq")` tests the removal of each term. `AIC` and `BIC` accept several models at once. `step(fit, trace = 0)` searches by AIC, and `step(fit, k = log(n))` by BIC. `attr(terms(fit), "term.labels")` lists the terms of a model, and `setdiff` compares two such lists.
+:::
+
+## Predictive Power {#sec-logit-prediction}
+
+So far the question has been whether the model describes the data. We now ask how well it predicts observations it has not seen.
+
+### Train-Test Split
+
+The goal is a model that generalises to new data, so the data are divided (@sec-splitting): the model learns its coefficients from a **training set**, and a **test set** is used only for evaluation. A common split is $80\%$ for training and $20\%$ for testing, which we use for `attrition`: $1176$ employees to fit the models, $294$ to evaluate them. The split is stratified, and both sets have $16\%$ of leavers. Every model so far has been fitted to the training set, so the test set is still untouched.
+
+### Confusion Matrix and Metrics
+
+With the usual threshold of $0.5$, the model with all the predictors gives the following predictions on the test set:
+
+```{r}
+#| label: confusion
+att_prob <- predict(att_model, att_test, type = "response")
+att_pred <- ifelse(att_prob > 0.5, "Yes", "No")
+table(predicted = att_pred, actual = att_test$Attrition)
+```
+
+The table is the *confusion matrix* of @sec-metrics, with the leavers as the positive class: $21$ true positives (TP), $11$ false positives (FP), $26$ false negatives (FN) and $236$ true negatives (TN). The main measures are:
+
+- **Accuracy** $= (\text{TP} + \text{TN}) / (\text{TP} + \text{TN} + \text{FP} + \text{FN})$: the overall share of correct predictions.
+- **Precision** $= \text{TP} / (\text{TP} + \text{FP})$: how many of the predicted positives were correct.
+- **Recall** (or sensitivity) $= \text{TP} / (\text{TP} + \text{FN})$: how many of the actual positives were detected.
+- **$F_1$ score** $= 2 \cdot \text{precision} \cdot \text{recall} / (\text{precision} + \text{recall})$: the harmonic mean of the two, which is high only if both are high.
+
+Specificity, the no-information rate and Cohen's kappa are defined in @sec-metrics. We use the same function on this model and on two small ones, with income alone and with income and overtime:
+
+```{r}
+#| label: class-metrics
+class_metrics <- function(pred, obs, positive = "Yes") {
+  TP <- sum(pred == positive & obs == positive)
+  TN <- sum(pred != positive & obs != positive)
+  FP <- sum(pred == positive & obs != positive)
+  FN <- sum(pred != positive & obs == positive)
+  n  <- TP + TN + FP + FN
+  sensitivity <- TP / (TP + FN)
+  specificity <- TN / (TN + FP)
+  precision   <- TP / (TP + FP)
+  p_chance    <- ((TP + FP) * (TP + FN) + (TN + FN) * (TN + FP)) / n^2
+  c(accuracy          = (TP + TN) / n,
+    sensitivity       = sensitivity,
+    specificity       = specificity,
+    precision         = precision,
+    npv               = TN / (TN + FN),
+    F1                = 2 * precision * sensitivity / (precision + sensitivity),
+    balanced_accuracy = (sensitivity + specificity) / 2,
+    kappa             = ((TP + TN) / n - p_chance) / (1 - p_chance))
+}
+
+predict_class <- function(fit, threshold = 0.5) {
+  ifelse(predict(fit, att_test, type = "response") > threshold, "Yes", "No")
+}
+att_income <- glm(Attrition ~ MonthlyIncome, data = att_train, family = binomial)
+models <- list(income = att_income, income_overtime = att_both, all = att_model)
+round(sapply(models, function(fit) class_metrics(predict_class(fit), att_test$Attrition)), 3)
+
+c(no_information_rate = max(table(att_test$Attrition)) / nrow(att_test),
+  std_error = sqrt(0.874 * (1 - 0.874) / nrow(att_test)))
+```
+
+The first two columns are a warning. The models with one and two predictors have an accuracy of $84\%$, and they get it by predicting that **nobody leaves**: none of their probabilities on the test set exceeds $0.5$. Their sensitivity is $0$, and their precision is `NaN`, a division by zero. Predicting "No" for everyone is right for $247$ of the $294$ employees, which is the no-information rate, so these models are of no use at this threshold, even though their predictors are highly significant. @boehmke2019hands find the same thing with their split: both models have a cross-validated accuracy equal to the proportion of `"No"` in the data. A significant coefficient says that a predictor is associated with the response. It does not mean that the model predicts well.
+
+The model with all the predictors reaches an accuracy of $87.4\%$, with a standard error of about $1.9$ percentage points. It finds only $44.7\%$ of the leavers, but when it does predict a departure it is right $65.6\%$ of the time, and it recognises $95.5\%$ of those who stay.
+
+**When to use which.**
+
+- Use **accuracy** when the classes are balanced and both errors cost about the same.
+- Use **precision and recall** when positives are rare, as here, because accuracy is then dominated by the large negative class.
+- Use **$F_1$** when precision and recall both matter and you want a single score. It takes no account of the true negatives.
+
+Which error matters more depends on the application. If a predicted departure triggers a conversation with an employee, a false positive costs little and a false negative may cost a good employee.
+
+### Cross-Validation {#sec-logit-cv}
+
+A single test set of $294$ employees is a noisy referee, and it must not be used to choose between models. As @boehmke2019hands do, we compare the models by $10$-fold cross-validation on the training set, with folds stratified by class. Base R and a few lines of code are enough, as in @sec-splitting.
+
+```{r}
+#| label: cross-validation
+K <- 10
+set.seed(123)
+folds <- integer(nrow(att_train))
+for (level in levels(att_train$Attrition)) {
+  rows <- which(att_train$Attrition == level)
+  folds[rows] <- sample(rep(1:K, length.out = length(rows)))
+}
+
+auc <- function(prob, obs, positive = "Yes") {
+  r  <- rank(prob)                     # tied scores share their average rank
+  n1 <- sum(obs == positive)
+  n0 <- sum(obs != positive)
+  (sum(r[obs == positive]) - n1 * (n1 + 1) / 2) / (n1 * n0)
+}
+
+# out-of-fold probabilities: each employee is predicted by a model fitted without their fold
+cv_predict <- function(fit_model) {
+  prob <- numeric(nrow(att_train))
+  for (k in 1:K) {
+    fit <- fit_model(att_train[folds != k, ])
+    prob[folds == k] <- predict(fit, att_train[folds == k, ], type = "response")
+  }
+  prob
+}
+
+cv_summary <- function(prob) {
+  obs <- att_train$Attrition
+  y <- as.integer(obs == "Yes")
+  accuracy <- sapply(1:K, function(k) mean((prob[folds == k] > 0.5) == (y[folds == k] == 1)))
+  aucs     <- sapply(1:K, function(k) auc(prob[folds == k], obs[folds == k]))
+  c(accuracy = mean(accuracy), se_accuracy = sd(accuracy) / sqrt(K),
+    auc = mean(aucs), se_auc = sd(aucs) / sqrt(K),
+    log_loss = -mean(y * log(prob) + (1 - y) * log(1 - prob)))
+}
+
+fit_formula <- function(f) function(data) glm(f, data = data, family = binomial)
+
+cv_probs <- list(
+  "income"             = cv_predict(fit_formula(Attrition ~ MonthlyIncome)),
+  "overtime"           = cv_predict(fit_formula(Attrition ~ OverTime)),
+  "income + overtime"  = cv_predict(fit_formula(Attrition ~ MonthlyIncome + OverTime)),
+  "all predictors"     = cv_predict(fit_formula(Attrition ~ . - Department)),
+  "stepwise, selected on all the data" = cv_predict(fit_formula(formula(att_step))),
+  "stepwise, selected in each fold"    = cv_predict(function(data)
+    step(glm(Attrition ~ . - Department, data = data, family = binomial), trace = 0))
+)
+round(t(sapply(cv_probs, cv_summary)), 4)
+```
+
+The first three models have the same cross-validated accuracy, $83.84\%$, again the share of `"No"`. Their AUCs and log-losses do tell them apart, because those measures look at the probabilities rather than at a single threshold. The model with all the predictors is clearly better on every measure: an accuracy of $86.9\%$, an AUC of $0.821$ and a log-loss of $0.348$.
+
+The last two lines show why selection belongs inside the cross-validation. If the stepwise search is run once on all the training data and the resulting formula is then cross-validated, the model appears to have an AUC of $0.832$ and a log-loss of $0.335$, a clear gain over all the predictors. But each of those folds has already influenced the choice of predictors. When the search is repeated inside each fold, as it must be, the AUC is $0.822$ and the log-loss $0.346$, about the same as with no selection at all. Selection gives a simpler model, but on this evidence not a better one. We keep `att_model` for prediction.
+
+### Choosing a Threshold {#sec-logit-threshold}
+
+The threshold of $0.5$ is a default, not a law. Suppose that a false negative costs $c_{\text{FN}}$ and a false positive costs $c_{\text{FP}}$. If the probability that an observation is positive is $\pi$, predicting positive has an expected cost of $(1 - \pi) c_{\text{FP}}$, and predicting negative has an expected cost of $\pi c_{\text{FN}}$. Predicting positive is the cheaper choice when
+$$
+\pi > \frac{c_{\text{FP}}}{c_{\text{FP}} + c_{\text{FN}}} .
+$$
+With equal costs this is $0.5$. If losing an employee unexpectedly is five times as costly as a needless conversation, the threshold is $1 / (1 + 5) = 1/6$. This holds if the probabilities are well calibrated.
+
+The threshold is a tuning parameter, so it must be chosen without the test set. The out-of-fold probabilities are exactly what is needed: predictions from models that did not see the observations in question.
+
+```{r}
+#| label: threshold
+#| fig-cap: "Cross-validated sensitivity, specificity, precision and F1 score of the attrition model against the threshold. The dotted lines mark the threshold with the largest F1 score and the one with the lowest cost when a false negative costs five times as much as a false positive."
+#| fig-width: 7
+#| fig-height: 4
+#| warning: false
+cv_prob <- cv_probs[["all predictors"]]
+thresholds <- seq(0.02, 0.95, by = 0.01)
+
+by_threshold <- as.data.frame(t(sapply(thresholds, function(t) {
+  pred <- ifelse(cv_prob > t, "Yes", "No")
+  c(threshold = t,
+    class_metrics(pred, att_train$Attrition)[c("accuracy", "sensitivity", "specificity", "precision", "F1")],
+    cost = (5 * sum(pred == "No" & att_train$Attrition == "Yes") +
+              sum(pred == "Yes" & att_train$Attrition == "No")) / length(pred))
+})))
+
+best_F1   <- by_threshold$threshold[which.max(by_threshold$F1)]
+best_cost <- by_threshold$threshold[which.min(by_threshold$cost)]
+c(best_F1 = best_F1, best_cost = best_cost,
+  best_accuracy = by_threshold$threshold[which.max(by_threshold$accuracy)])
+
+curves <- data.frame(threshold = rep(by_threshold$threshold, 4),
+                     value = unlist(by_threshold[c("sensitivity", "specificity", "precision", "F1")]),
+                     measure = rep(c("sensitivity", "specificity", "precision", "F1"),
+                                   each = nrow(by_threshold)))
+ggplot(curves, aes(threshold, value, colour = measure)) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = c(best_F1, best_cost), linetype = "dotted") +
+  labs(y = NULL, colour = NULL) +
+  theme_minimal()
+```
+
+As the threshold falls the model predicts more departures: sensitivity rises and specificity and precision fall. The $F_1$ score is largest at $0.33$, and the accuracy at $0.53$. The lowest five-to-one cost is at $0.16$, close to the theoretical $1/6$, a sign that the probabilities are reasonably calibrated. The three criteria give three different classifiers from the same model. Having made these choices on the training set, we now evaluate them once on the test set:
+
+```{r}
+#| label: threshold-test
+round(sapply(c("0.5" = 0.5, "best F1" = best_F1, "cost 5:1" = best_cost), function(t) {
+  pred <- ifelse(att_prob > t, "Yes", "No")
+  c(class_metrics(pred, att_test$Attrition)[c("accuracy", "sensitivity", "specificity", "precision", "F1")],
+    cost = (5 * sum(pred == "No" & att_test$Attrition == "Yes") +
+              sum(pred == "Yes" & att_test$Attrition == "No")) / length(pred))
+}), 3)
+```
+
+Lowering the threshold to $0.33$ finds $66\%$ of the leavers instead of $44.7\%$ and raises the $F_1$ score from $0.532$ to $0.596$, at the price of some accuracy and precision. The threshold of $0.16$ finds $83\%$ of them, $39$ of the $47$, and lowers the cost per employee from $0.480$ to $0.357$, while its accuracy falls to $75.2\%$, below the no-information rate. A classifier can be the worst of the three by accuracy and the best for the purpose it was built for. With only $47$ leavers in the test set these figures are imprecise, and the two lower thresholds cannot really be separated on cost.
+
+### ROC Curve and AUC
+
+The **ROC curve** (@sec-metrics) shows every threshold at once: for each one it plots the true positive rate (sensitivity) against the false positive rate ($1 - $ specificity). The **area under the curve** (AUC) summarises it. It is also known as the *concordance index*, because it is the probability that a randomly chosen positive observation receives a higher predicted probability than a randomly chosen negative one.
+
+```{r}
+#| label: roc
+#| fig-cap: "ROC curves of three attrition models on the test set. The dashed diagonal is a classifier that guesses at random."
+#| fig-width: 6.5
+#| fig-height: 4.5
+# false positive rate and sensitivity when "Yes" is predicted for prob >= threshold
+roc_points <- function(prob, obs, positive = "Yes") {
+  thresholds <- c(Inf, sort(unique(prob), decreasing = TRUE))
+  data.frame(threshold   = thresholds,
+             fpr         = sapply(thresholds, function(t) mean(prob[obs != positive] >= t)),
+             sensitivity = sapply(thresholds, function(t) mean(prob[obs == positive] >= t)))
+}
+
+test_probs <- lapply(list("income" = att_income, "income + overtime" = att_both, "all predictors" = att_model),
+                     predict, newdata = att_test, type = "response")
+round(sapply(test_probs, auc, obs = att_test$Attrition), 3)
+
+roc <- do.call(rbind, lapply(names(test_probs), function(m)
+  cbind(model = m, roc_points(test_probs[[m]], att_test$Attrition))))
+ggplot(roc, aes(fpr, sensitivity, colour = model)) +
+  geom_abline(linetype = "dashed", colour = "grey60") +
+  geom_path(linewidth = 0.8) +
+  coord_equal() +
+  labs(x = "false positive rate (1 - specificity)", y = "true positive rate (sensitivity)", colour = NULL) +
+  theme_minimal()
+```
+
+Unlike the accuracy at a threshold of $0.5$, the curves separate the three models. Income alone has an AUC of $0.688$, adding overtime gives $0.765$, and all the predictors reach $0.881$. So the two-predictor model is useful for ranking employees by risk, even though at $0.5$ it predicts that no one leaves. The AUC of $0.881$ on the test set is higher than the $0.821$ from cross-validation, a reminder of how much a single set of $47$ leavers can vary; the cross-validated figure, based on $190$ leavers, is the more reliable of the two.
+
+### Logistic Regression Versus Trees
+
+How does the model compare with the methods of the previous chapter? On the attrition test set:
+
+```{r}
+#| label: versus-trees
+set.seed(1)
+att_tree <- rpart(Attrition ~ ., data = att_train, method = "class")
+att_rf   <- randomForest(Attrition ~ ., data = att_train, ntree = 500)
+
+y_test <- as.integer(att_test$Attrition == "Yes")
+scores <- function(prob) {
+  clipped <- pmin(pmax(prob, 1e-15), 1 - 1e-15)     # a pure leaf predicts exactly 0 or 1
+  c(class_metrics(ifelse(prob > 0.5, "Yes", "No"), att_test$Attrition)[c("accuracy", "sensitivity", "F1")],
+    auc = auc(prob, att_test$Attrition),
+    brier = mean((prob - y_test)^2),
+    log_loss = -mean(y_test * log(clipped) + (1 - y_test) * log(1 - clipped)))
+}
+
+tree_prob <- predict(att_tree, att_test, type = "prob")[, "Yes"]
+rf_prob   <- predict(att_rf, att_test, type = "prob")[, "Yes"]
+null_prob <- rep(mean(att_train$Attrition == "Yes"), nrow(att_test))
+
+round(rbind("logistic regression" = scores(att_prob), "classification tree" = scores(tree_prob),
+            "random forest" = scores(rf_prob), "null model" = scores(null_prob)), 3)
+
+# difference in squared error between the logistic regression and the forest, and its standard error
+d <- (att_prob - y_test)^2 - (rf_prob - y_test)^2
+c(difference = mean(d), std_error = sd(d) / sqrt(length(d)))
+```
+
+```{r}
+#| label: calibration-plot
+#| fig-cap: "Calibration of the attrition model on the test set: the share of leavers in each tenth of the predicted probabilities, against the mean predicted probability. The dashed line marks perfect calibration."
+#| fig-width: 5
+#| fig-height: 4
+cal <- calibration_table(att_prob, y_test)
+round(cal, 3)
+ggplot(cal, aes(predicted, observed)) +
+  geom_abline(linetype = "dashed", colour = "grey60") +
+  geom_line() +
+  geom_point(size = 2) +
+  coord_equal(xlim = c(0, 1), ylim = c(0, 1)) +
+  labs(x = "mean predicted probability", y = "observed share of leavers") +
+  theme_minimal()
+```
+
+The logistic regression has the best AUC ($0.881$, against $0.863$ for the random forest and $0.719$ for the single tree), the best Brier score and the best log-loss, and it finds more than twice as many leavers as the forest at a threshold of $0.5$. Its advantage over the forest in squared error, $0.015$, is nearly twice its standard error. It is also well calibrated on data it has not seen, as the figure shows, with no adjustment. All of this comes from one test set, so the gap between the logistic regression and the forest should not be pushed far. Even so, a forest with its default settings does not beat a linear model on this data set, just as nothing beat it on `Carseats`:
+
+```{r}
+#| label: carseats-logistic
+car_logit <- glm(High ~ ., data = car_train, family = binomial)
+car_tree  <- rpart(High ~ ., data = car_train, method = "class")
+
+car_logit_prob <- predict(car_logit, car_test, type = "response")
+car_tree_prob  <- predict(car_tree, car_test, type = "prob")[, "Yes"]
+rbind(logistic = c(accuracy = mean(ifelse(car_logit_prob > 0.5, "Yes", "No") == car_test$High),
+                   auc = auc(car_logit_prob, car_test$High)),
+      tree     = c(mean(ifelse(car_tree_prob > 0.5, "Yes", "No") == car_test$High),
+                   auc(car_tree_prob, car_test$High)))
+
+round(summary(car_logit)$coefficients[c("Price", "CompPrice", "Advertising", "ShelveLocGood", "ShelveLocMedium"), ], 3)
+unname(exp(10 * coef(car_logit)["Price"]))
+```
+
+These are the numbers quoted in the previous chapter: an accuracy of $88.5\%$ and an AUC of $0.96$, against $66.5\%$ and $0.66$ for the tree. The coefficients also summarise each effect in a single number: an extra $\$10$ on the price multiplies the odds of high sales by $0.16$, and a good shelving location has by far the largest coefficient.
+
+```{webr-r}
+#| label: prediction-webr
+#| autorun: false
+
+# Try it: change the threshold (0.1, 0.3, 0.7) and see how the confusion matrix
+# and the metrics move. Then remove some predictors from the model.
+fit  <- glm(Attrition ~ . - Department, data = att_train, family = binomial)
+prob <- predict(fit, att_test, type = "response")
+
+threshold <- 0.5
+pred <- factor(ifelse(prob > threshold, "Yes", "No"), levels = c("No", "Yes"))
+cm   <- table(predicted = pred, actual = att_test$Attrition)
+cm
+
+recall    <- cm["Yes", "Yes"] / sum(cm[, "Yes"])
+precision <- cm["Yes", "Yes"] / sum(cm["Yes", ])
+round(c(accuracy    = sum(diag(cm)) / sum(cm),
+        recall      = recall,
+        specificity = cm["No", "No"] / sum(cm[, "No"]),
+        precision   = precision,
+        F1          = 2 * precision * recall / (precision + recall)), 3)
+```
+
+:::{.callout-note appearance="minimal"}
+**Packages and commands.** `predict(fit, newdata, type = "response")` gives the probabilities and `ifelse(prob > t, "Yes", "No")` the classes. `class_metrics`, `auc` and `roc_points` are the base-R functions of the previous chapter; `sample(rep(1:K, length.out = n))` assigns the folds. Ready-made versions are in **caret** (`train(method = "glm", trControl = trainControl(method = "cv", number = 10))`, `confusionMatrix()`), used by @boehmke2019hands, **yardstick** and **ROCR** or **pROC**. `rpart` and `randomForest` fit the tree and the forest.
+:::
+
+## Logistic Regression Caveats {#sec-logit-caveats}
+
+### Confounding {#sec-logit-confounding}
+
+We now look more closely at the model with all three predictors of `Default`, whose coefficients we saw in @sec-logit-simple. Its odds ratios, and its predictions for a student and a non-student with the same balance and income, are:
+
+```{r}
+#| label: credit-all
+exp(coef(credit_all))
+
+predict(credit_all, data.frame(balance = 1500, income = 40, student = c("Yes", "No")),
+        type = "response")
+```
+
+Each coefficient describes the effect of its predictor *with the others held fixed*. `balance` is still strongly associated with default, and `income` adds nothing once the others are known ($p = 0.71$).
+
+The surprise is `student`. On its own its coefficient was $+0.405$: students default more. With `balance` and `income` in the model it is $-0.647$: for a given balance and income, the odds of default of a student are $e^{-0.647} = 0.52$ times those of a non-student. A student with a balance of $\$1\,500$ and an income of $\$40\,000$ has a probability of default of $0.058$, and a non-student with the same balance and income has $0.105$.
+
+Both statements are true, and the figure shows how:
+
+```{r}
+#| label: confounding
+#| fig-cap: "Estimated probability of default against balance for students and non-students, at an income of $40 000. At every balance, students have the lower probability. The horizontal lines are the overall default rates, which are higher for students, because students have higher balances on average."
+#| fig-width: 6.5
+#| fig-height: 3.8
+tapply(credit$balance, credit$student, mean)
+tapply(credit_y, credit$student, mean)
+
+grid <- expand.grid(balance = seq(500, 2600, length.out = 100), income = 40, student = c("No", "Yes"))
+grid$prob <- predict(credit_all, grid, type = "response")
+rates <- data.frame(student = c("No", "Yes"), rate = as.vector(tapply(credit_y, credit$student, mean)))
+
+ggplot(grid, aes(balance, prob, colour = student)) +
+  geom_line(linewidth = 1) +
+  geom_hline(data = rates, aes(yintercept = rate, colour = student), linetype = "dashed") +
+  labs(x = "credit card balance ($)", y = "probability of default") +
+  theme_minimal()
+```
+
+Students carry higher balances, $\$988$ against $\$772$ on average, and high balances go with default. So overall students default more often, $4.3\%$ against $2.9\%$, even though a student is less likely to default than a non-student *with the same balance*. A student of unknown balance is the riskier customer; a student of known balance is the safer one. This is **confounding**: the effect of one predictor is mixed with that of another with which it is correlated, and a regression on one predictor alone can give an answer of the wrong sign.
+
+### Multicollinearity {#sec-logit-collinearity}
+
+When predictors are strongly correlated, the data cannot say much about their separate effects. We use the training set of the `attrition` data, in which monthly income and job level are correlated at $r = 0.95$. We start, as @boehmke2019hands do, from the model with monthly income and overtime, and add `JobLevel` to it:
+
+```{r}
+#| label: collinearity
+cor(att_train$MonthlyIncome, att_train$JobLevel)
+
+att_overtime <- glm(Attrition ~ OverTime, data = att_train, family = binomial)
+att_level    <- glm(Attrition ~ MonthlyIncome + JobLevel + OverTime, data = att_train, family = binomial)
+
+round(summary(att_both)$coefficients, 6)
+round(summary(att_level)$coefficients[c("MonthlyIncome", "JobLevel"), ], 6)
+
+anova(att_overtime, att_level, test = "Chisq")     # income and job level together
+```
+
+The standard error of the income coefficient is $2.6$ times as large, the estimate is halved, and its $z$ value falls from $-5.14$ to $-0.99$. Neither income nor job level is significant by itself, and yet removing the two together raises the deviance by $35.0$ on $2$ degrees of freedom ($p < 0.0001$). Together they clearly matter; the data cannot tell which one does.
+
+The **variance inflation factor** measures this: the variance of $\hat{\beta}_j$ is multiplied by $\text{VIF}_j = 1 / (1 - R_j^2)$, where $R_j^2$ comes from regressing $x_j$ on the other predictors, so the standard error is multiplied by its square root. Values above about $5$ to $10$ are usually taken as a warning. For a factor, the *generalised* VIF has to be compared on the scale `GVIF^(1/(2*Df))`. We now fit the model with all $30$ predictors, as @boehmke2019hands do, and check it.
+
+```{r}
+#| label: vif
+att_all <- glm(Attrition ~ ., data = att_train, family = binomial)
+
+vifs <- car::vif(att_all)
+vifs[order(-vifs[, "GVIF"])[1:6], ]
+
+round(summary(att_all)$coefficients[c("(Intercept)", "DepartmentResearch_Development",
+                                      "DepartmentSales", "JobRoleHuman_Resources"), ], 3)
+```
+
+`glm()` gives no warning, and yet something is badly wrong. The generalised VIFs of `JobRole` and `Department` are $5.3 \times 10^8$ and $7.5 \times 10^7$, and four coefficients have a standard error of $663$. A cross-tabulation explains why:
+
+```{r}
+#| label: department-role
+with(att_train, table(JobRole, Department))
+with(att_train[att_train$JobRole == "Manager", ], table(Department, Attrition))
+```
+
+`JobRole` almost determines `Department`: every role belongs to one department, except `Manager`. The coefficients of `Department` are therefore estimated only from the $77$ managers, and none of the $9$ managers in Human Resources left. The maximum likelihood estimate for that group is a probability of zero, which needs an infinite coefficient. This is *quasi-separation*, discussed in @sec-logit-separation. Since the department adds almost nothing to the job role, `att_model`, fitted in @sec-logit-pseudo-r2, leaves it out.
+
+```{r}
+#| label: attrition-model
+c(coefficients = length(coef(att_model)), deviance_all = deviance(att_all),
+  deviance_model = deviance(att_model), AIC_all = AIC(att_all), AIC_model = AIC(att_model),
+  largest_se = max(sqrt(diag(vcov(att_model)))))
+
+vifs <- car::vif(att_model)
+vifs[order(-vifs[, "GVIF"])[1:6], ]
+```
+
+Two fewer parameters raise the deviance by only $0.97$, the AIC falls from $793.6$ to $790.6$, and the largest standard error is now $1.6$. Monthly income and job level remain collinear, with VIFs of about $11$, so their separate coefficients should not be interpreted. For *prediction* that matters much less: collinearity makes individual coefficients unstable, not the combinations of them that give the predictions.
+
+```{webr-r}
+#| label: caveats-webr
+#| autorun: false
+
+# Try it: add balance to the model and watch the sign of student change.
+# Then add the interaction balance:student. Does the effect of being a student
+# depend on the balance?
+fit <- glm(default ~ student, data = credit, family = binomial)
+round(summary(fit)$coefficients, 4)
+
+# Try it: which predictors change most when job level is added or removed?
+fit2 <- glm(Attrition ~ MonthlyIncome + TotalWorkingYears + Age + OverTime,
+            data = att_train, family = binomial)
+round(summary(fit2)$coefficients, 5)
+```
+
+### Separation {#sec-logit-separation}
+
+If some linear combination of the predictors separates the two classes perfectly, the maximum likelihood estimate does not exist [@albert1984existence]. We can always make the fit better by making the coefficients larger, which makes the logistic curve steeper, until it becomes a step. This is *complete separation*. If the combination separates the classes except for some ties on the boundary, it is *quasi-complete separation*, which is what we met in the `attrition` data.
+
+The petal length of an iris separates setosa from the other two species perfectly: the longest setosa petal is $1.9$ cm and the shortest of the others is $3.0$ cm.
+
+```{r}
+#| label: separation
+iris2 <- iris
+iris2$setosa <- as.integer(iris2$Species == "setosa")
+tapply(iris2$Petal.Length, iris2$setosa, range)
+
+iris_fit <- glm(setosa ~ Petal.Length, data = iris2, family = binomial)
+round(summary(iris_fit)$coefficients, 4)
+c(iterations = iris_fit$iter, converged = iris_fit$converged)
+```
+
+`glm()` warns that the algorithm did not converge and that fitted probabilities of $0$ or $1$ occurred. Every estimate depends on when the algorithm stopped, as we can see by stopping it earlier:
+
+```{r}
+#| label: separation-path
+#| warning: false
+round(t(sapply(c(1, 2, 3, 5, 8, 12, 25), function(m) {
+  fit <- glm(setosa ~ Petal.Length, data = iris2, family = binomial, control = glm.control(maxit = m))
+  c(iterations = m, slope = unname(coef(fit)[2]), std_error = sqrt(vcov(fit)[2, 2]), deviance = deviance(fit))
+})), 4)
+
+c(z_value = summary(iris_fit)$coefficients[2, "z value"],
+  likelihood_ratio = iris_fit$null.deviance - deviance(iris_fit))
+```
+
+With each iteration the slope grows, the deviance goes to $0$ and the standard error grows faster than the slope. The result is the worst possible report: the $z$ value is $-0.002$ with $p = 0.998$, which says that petal length is useless, for the one predictor that classifies the flowers without error. The likelihood ratio statistic of $191$ on $1$ degree of freedom gives the right answer. This failure of the Wald test is called the *Hauck–Donner effect*.
+
+The warning signs are very large coefficients and standard errors, even without a warning from `glm()`, as with `attrition`. The possible remedies include:
+
+- removing or merging the categories responsible, if that makes sense, as we did with `Department`;
+- using likelihood ratio tests and profile-likelihood intervals rather than Wald ones, since one limit of an interval may be finite;
+- **penalising** the likelihood. *Firth's method* [@firth1993bias] maximises $\ell(\boldsymbol{\beta}) + \frac{1}{2} \log |\mathbf{X}'\mathbf{W}\mathbf{X}|$, which always gives finite estimates and also reduces the small-sample bias seen in @sec-logit-mle. The packages **logistf** and **brglm2** implement it. *Ridge* and *lasso* penalties, for example in **glmnet**, have a similar effect.
+
+Firth's method only changes the score equations slightly, adding a term with the leverages $h_i$ of the observations, the diagonal of $\mathbf{W}^{1/2} \mathbf{X} (\mathbf{X}'\mathbf{W}\mathbf{X})^{-1} \mathbf{X}' \mathbf{W}^{1/2}$:
+$$
+\sum_{i=1}^{n} \left[ y_i - \pi_i + h_i \left(\tfrac{1}{2} - \pi_i\right) \right] x_{ij} = 0 .
+$$
+
+```{r}
+#| label: firth
+firth <- function(X, y, tol = 1e-8, maxit = 100) {
+  beta <- rep(0, ncol(X))
+  for (it in 1:maxit) {
+    p <- 1 / (1 + exp(-drop(X %*% beta)))
+    w <- p * (1 - p)
+    V <- solve(crossprod(X, w * X))
+    h <- w * rowSums((X %*% V) * X)                      # the leverages
+    step <- drop(V %*% crossprod(X, y - p + h * (0.5 - p)))
+    beta <- beta + step
+    if (max(abs(step)) < tol) break
+  }
+  beta
+}
+
+iris_firth <- firth(model.matrix(iris_fit), iris2$setosa)
+iris_firth
+round(plogis(iris_firth[1] + iris_firth[2] * c(1.9, 2.45, 3)), 3)
+
+# none of the 9 HR managers left, against 4 of the other 68 managers
+y_managers <- c(rep(0, 9), rep(1, 4), rep(0, 64))
+hr_manager <- c(rep(1, 9), rep(0, 68))
+c(firth = unname(firth(cbind(1, hr_manager), y_managers)[2]),
+  half_added_to_cells = log((0 + 0.5) * (64 + 0.5) / ((9 + 0.5) * (4 + 0.5))),
+  maximum_likelihood = unname(coef(suppressWarnings(glm(y_managers ~ hr_manager, family = binomial)))[2]))
+```
+
+The estimated slope for petal length is now a finite $-3.98$, and the probability of setosa changes reasonably along the gap between the species, from $0.95$ at $1.9$ cm to $0.20$ at $3$ cm. For the managers, a single $2 \times 2$ table, Firth's method is equivalent to adding $\tfrac{1}{2}$ to every cell, as the second number confirms, and gives a log odds ratio of $-0.28$. Maximum likelihood reports a value near $-16$, where the algorithm happened to stop, and the true maximum would be $-\infty$. Nine managers do not justify the conclusion that a manager in Human Resources can never leave.
+
+### Over-Dispersion {#sec-logit-overdispersion}
+
+In a binomial model, the variance is determined by the mean: a count out of $m$ trials has variance $m \pi (1 - \pi)$. In real data, counts often vary more than that, because the trials are not independent or because each group has a probability of its own: pupils in the same school, patients of the same doctor, seeds in the same pot. This is **over-dispersion**. It leaves the estimates almost unchanged, but the standard errors of the binomial model are too small.
+
+Over-dispersion concerns **grouped** data, where each row reports $y_i$ events out of $m_i > 1$ trials. For ungrouped binary data, such as all of those above, it cannot occur and cannot be detected: a variable that takes only the values $0$ and $1$ has variance $\pi (1 - \pi)$ whatever else is going on [@mccullagh1989generalized, Section 4.5]. Omitted variables or clustered observations still matter there, but as a misspecified mean or a lack of independence.
+
+With grouped data and large $m_i$, the Pearson and deviance residuals *are* approximately standard normal under a good model, and the chi-squared test of the deviance is valid. The simple estimate of the dispersion is the sum of the squared Pearson residuals divided by the residual degrees of freedom, which should be close to $1$. We simulate $40$ groups of $50$ trials each, with the same logistic model for the mean. In the first case the counts are binomial; in the second each group has its own probability, drawn from a beta distribution with that mean.
+
+```{r}
+#| label: overdispersion
+#| fig-cap: "Normal QQ plots of the Pearson residuals for grouped data, with the line y = x. With binomial counts the residuals follow the line. With over-dispersed counts they are still roughly on a straight line, but one about three times as steep."
+#| fig-width: 7
+#| fig-height: 3.5
+set.seed(1)
+m <- 40; trials <- 50
+x <- runif(m, -1, 1)
+mean_prob <- plogis(-0.5 + x)
+
+rho <- 0.2                        # correlation between trials in the same group
+group_prob <- rbeta(m, mean_prob * (1 / rho - 1), (1 - mean_prob) * (1 / rho - 1))
+y_over <- rbinom(m, trials, group_prob)
+fit_over <- glm(cbind(y_over, trials - y_over) ~ x, family = binomial)
+
+set.seed(2)
+y_bin <- rbinom(m, trials, mean_prob)
+fit_bin <- glm(cbind(y_bin, trials - y_bin) ~ x, family = binomial)
+
+dispersion <- function(fit) sum(residuals(fit, type = "pearson")^2) / df.residual(fit)
+round(rbind(binomial = c(dispersion = dispersion(fit_bin), deviance = deviance(fit_bin), df = df.residual(fit_bin)),
+            over_dispersed = c(dispersion(fit_over), deviance(fit_over), df.residual(fit_over))), 2)
+
+qq <- rbind(data.frame(data = "binomial counts", residual = residuals(fit_bin, type = "pearson")),
+            data.frame(data = "over-dispersed counts", residual = residuals(fit_over, type = "pearson")))
+ggplot(qq, aes(sample = residual)) +
+  geom_abline(colour = "grey60") +
+  stat_qq() +
+  facet_wrap(~ data) +
+  labs(x = "standard normal quantiles", y = "Pearson residual") +
+  theme_minimal()
+
+# the quasi-binomial family estimates the dispersion
+fit_quasi <- glm(cbind(y_over, trials - y_over) ~ x, family = quasibinomial)
+round(summary(fit_over)$coefficients, 4)
+round(summary(fit_quasi)$coefficients, 4)
+summary(fit_quasi)$dispersion
+```
+
+For the binomial counts, the dispersion is $0.96$ and the deviance of $36.5$ on $38$ degrees of freedom is what we would expect. For the over-dispersed counts, the dispersion is $8.88$ and the deviance $366$. If the correlation between trials in a group is $\rho$, the variance is inflated by $1 + (m_i - 1)\rho$, which here is $1 + 49 \times 0.2 = 10.8$.
+
+The `quasibinomial` family keeps the same estimates and multiplies the standard errors by $\sqrt{\hat{\phi}} = 2.98$, where $\hat{\phi}$ is the estimated dispersion. The difference matters: the slope goes from $z = 6.23$, $p < 10^{-9}$ to $t = 2.09$, $p = 0.043$. A large deviance has other possible causes, including a missing predictor or interaction and outliers, so these should be ruled out first. A mixed model with a random effect for each group is an alternative that models the groups explicitly.
+
+```{webr-r}
+#| label: separation-webr
+#| autorun: false
+
+# Try it: predict virginica against versicolor (remove setosa first) with
+# Petal.Length alone and with Petal.Length + Petal.Width. Is there separation?
+# What happens with Sepal.Width?
+iris2 <- iris
+iris2$setosa <- as.integer(iris2$Species == "setosa")
+fit <- glm(setosa ~ Petal.Length, data = iris2, family = binomial)
+round(summary(fit)$coefficients, 3)
+```
+
+:::{.callout-note appearance="minimal"}
+**Packages and commands.** **car**'s `vif(fit)` gives the variance inflation factors, with `GVIF` and `GVIF^(1/(2*Df))` when the model has factors. `expand.grid` builds the grid of values for the figure, and `with(data, table(x, y))` cross-tabulates two variables. `glm.control(maxit = )` limits the number of iterations, and `fit$converged` reports whether the fit converged. **logistf** and **brglm2** implement Firth's method, and **detectseparation** checks for separation before the fit. For grouped data the response is `cbind(successes, failures)`, and `family = quasibinomial` estimates the dispersion, reported in `summary(fit)$dispersion`.
+:::
+
+<!-- Section commented out: Multinomial Logistic Regression.
+To restore it, delete this line and the matching end-of-comment line before "## Summary",
+and restore the parts marked with comments in the chapter's opening, The Data (the number of data sets, the table row,
+the paragraph on `Auto`, the interactive data box and the Packages and commands note), the summary and Exercise 6.
+Note: knitr still runs the chunks inside this comment, so the hidden data chunk still creates `auto` and **nnet** stays in `required_packages`.
+
+## Multinomial Logistic Regression {#sec-logit-multinomial}
+
+Suppose now that the response has $J$ unordered classes, $Y \in \{1, \ldots, J\}$, with probabilities $\pi_1, \ldots, \pi_J$ that add up to $1$, and predictors $x_1, \ldots, x_k$.
+
+### The Baseline-Category Logit Model
+
+We choose one class as the *baseline*, here class $J$, and model the log-odds of each of the other classes against it, each with coefficients of its own:
+$$
+\log\left(\frac{\pi_j}{\pi_J}\right) = \beta_{j0} + \beta_{j1} x_1 + \cdots + \beta_{jk} x_k , \qquad j = 1, \ldots, J - 1 ,
+\qquad \pi_J = 1 - \sum_{j=1}^{J-1} \pi_j .
+$$
+Solving for the probabilities gives
+$$
+\pi_j = \frac{e^{\beta_{j0} + \beta_{j1} x_1 + \cdots + \beta_{jk} x_k}}{1 + \sum_{l=1}^{J-1} e^{\beta_{l0} + \beta_{l1} x_1 + \cdots + \beta_{lk} x_k}} , \quad j = 1, \ldots, J - 1 ,
+\qquad
+\pi_J = \frac{1}{1 + \sum_{l=1}^{J-1} e^{\beta_{l0} + \beta_{l1} x_1 + \cdots + \beta_{lk} x_k}} .
+$$
+With $J = 2$ this is the logistic regression of @sec-logit-model. There are $(J - 1)(k + 1)$ parameters. The formula can also be written with no baseline at all, giving every class its own coefficients, $\pi_j = e^{\eta_j} / \sum_{l=1}^{J} e^{\eta_l}$. This is the *softmax* form, usual in machine learning, and it gives the same probabilities [@james2021islr, Section 4.3.5].
+
+For each observation $i$, let $I_j(y_i)$ be $1$ if $y_i = j$ and $0$ otherwise, and $\pi_{ij}$ the probability of class $j$. The likelihood and log-likelihood are
+$$
+L = \prod_{i=1}^{n} \prod_{j=1}^{J-1} \pi_{ij}^{I_j(y_i)} \left(1 - \sum_{l=1}^{J-1} \pi_{il}\right)^{1 - \sum_{s=1}^{J-1} I_s(y_i)} ,
+$$
+$$
+\ell = \sum_{i=1}^{n} \left[ \sum_{j=1}^{J-1} I_j(y_i) \log\left(\frac{\pi_{ij}}{1 - \sum_{l=1}^{J-1} \pi_{il}}\right) + \log\left(1 - \sum_{l=1}^{J-1} \pi_{il}\right) \right] ,
+$$
+and they are maximised numerically, as in the binary case.
+
+### Fitting the Model with multinom
+
+The `multinom()` function of the **nnet** package fits the model. Its simplified format is
+```{r}
+#| eval: false
+multinom(formula, data, weights, maxit = 100, trace = TRUE)
+```
+where `formula` has a factor as its response, `maxit` is the maximum number of iterations and `trace = FALSE` silences the progress messages. **The baseline is the first level of the factor**, not the last as in the formula above, which changes only the labels. We predict the region of `origin` of a car from its engine `displacement` and its `weight`.
+
+```{r}
+#| label: multinom-fit
+library(nnet)
+
+cor(auto_train$displacement, auto_train$weight)
+aggregate(cbind(displacement, weight) ~ origin, data = auto_train, FUN = mean)
+
+auto_fit <- multinom(origin ~ displacement + weight, data = auto_train, trace = FALSE)
+summary(auto_fit)
+```
+
+The output has one row of coefficients for each non-baseline class. With `American` as the baseline,
+$$
+\log\left(\frac{\hat{\pi}_{\text{European}}}{\hat{\pi}_{\text{American}}}\right) = 0.33 - 10.64 \times \text{displacement} + 5.05 \times \text{weight} ,
+$$
+$$
+\log\left(\frac{\hat{\pi}_{\text{Japanese}}}{\hat{\pi}_{\text{American}}}\right) = 2.64 - 8.83 \times \text{displacement} + 3.27 \times \text{weight} .
+$$
+`summary()` gives no tests, but they follow from the same theory:
+
+```{r}
+#| label: multinom-tests
+z <- summary(auto_fit)$coefficients / summary(auto_fit)$standard.errors
+round(z, 2)
+round(2 * pnorm(abs(z), lower.tail = FALSE), 5)
+
+# per 10 cubic inches and per 100 pounds
+round(exp(sweep(coef(auto_fit)[, -1], 2, c(0.1, 0.1), "*")), 3)
+
+# likelihood ratio test against the model with only the intercepts
+auto_null <- multinom(origin ~ 1, data = auto_train, trace = FALSE)
+G <- deviance(auto_null) - deviance(auto_fit)
+c(G = G, df = 4, p_value = pchisq(G, 4, lower.tail = FALSE))
+```
+
+Each odds ratio compares a class with the *baseline* and not with the other classes: an extra $10$ cubic inches of displacement, for a given weight, multiplies the odds of European rather than American by $0.345$, and of Japanese rather than American by $0.414$. The positive coefficients of `weight` come as a surprise, since American cars are the heaviest on average. Displacement and weight are correlated at $r = 0.94$, and the signs describe a car that is heavy *for its engine size*, which in these data is more likely to be foreign. The warning of the multicollinearity section applies.
+
+:::{.callout-warning}
+**Scale the predictors for `multinom()`.** We expressed `displacement` and `weight` in hundreds and thousands so that they have values of a similar size. The estimates are almost the same either way, but the standard errors are not: with the original units, the same model reports a standard error of $0.00003$ for the intercept of `European`, instead of $1.47$. An estimate that looks far too precise is a reason to check the scales.
+:::
+
+The probabilities can be computed by hand. For a car with a displacement of $100$ cubic inches and a weight of $2000$ pounds, the two linear predictors are $0.326 - 10.643 + 5.049 \times 2 = -0.22$ and $2.644 - 8.827 + 3.270 \times 2 = 0.36$, and so
+$$
+\hat{\pi}_{\text{American}} = \frac{1}{1 + e^{-0.22} + e^{0.36}} = 0.31 ,
+\quad
+\hat{\pi}_{\text{European}} = \frac{e^{-0.22}}{1 + e^{-0.22} + e^{0.36}} = 0.25 ,
+\quad
+\hat{\pi}_{\text{Japanese}} = \frac{e^{0.36}}{1 + e^{-0.22} + e^{0.36}} = 0.44 .
+$$
+
+```{r}
+#| label: multinom-predict
+new_cars <- data.frame(displacement = c(1, 2, 3.5), weight = c(2, 2.5, 3.5))
+round(predict(auto_fit, new_cars, type = "probs"), 4)
+predict(auto_fit, new_cars)
+
+# the baseline changes the labels, not the model
+auto_japan <- multinom(relevel(origin, "Japanese") ~ displacement + weight, data = auto_train, trace = FALSE)
+round(coef(auto_japan), 3)
+```
+
+Changing the baseline to `Japanese` changes the coefficients, but not the fitted probabilities. The new row for `European` is the difference between the two old rows: $0.326 - 2.644 = -2.32$ for the intercept, and so on, since a difference of log-odds against a common baseline is the log-odds between the two classes. The new row for `American` is the old row for `Japanese` with its sign changed. The significance of a coefficient depends on the baseline; the fit does not.
+
+On the test set:
+
+```{r}
+#| label: multinom-test
+#| fig-cap: "Test cars by displacement and weight, with the regions in which the model predicts each origin. The boundaries between regions are straight lines, as in the binary case."
+#| fig-width: 6.5
+#| fig-height: 4.2
+auto_pred <- predict(auto_fit, auto_test)
+cm <- table(predicted = auto_pred, actual = auto_test$origin)
+cm
+
+per_class <- rbind(sensitivity = diag(cm) / colSums(cm), precision = diag(cm) / rowSums(cm))
+round(cbind(per_class, macro_average = rowMeans(per_class)), 3)
+c(accuracy = sum(diag(cm)) / sum(cm), no_information = max(table(auto_test$origin)) / nrow(auto_test))
+
+grid <- expand.grid(displacement = seq(0.6, 4.6, length.out = 200), weight = seq(1.5, 5.2, length.out = 200))
+grid$origin <- predict(auto_fit, grid)
+ggplot(auto_test, aes(displacement, weight)) +
+  geom_raster(data = grid, aes(fill = origin), alpha = 0.25) +
+  geom_point(aes(colour = origin), size = 1.8) +
+  labs(x = "displacement (100 cubic inches)", y = "weight (1000 pounds)") +
+  theme_minimal()
+```
+
+The model classifies $76.9\%$ of the test cars correctly, against a no-information rate of $62.4\%$. American cars, which have the largest engines, are well identified: $82\%$ of them are found. European cars are the hardest, and half of them are missed, $7$ of the $20$ being taken for Japanese: the two regions overlap heavily, as the figure shows, and two predictors cannot separate them.
+
+:::{.callout-note}
+**Ordered classes.** If the classes have a natural order, such as *low*, *medium* and *high*, the model above ignores that information. A *proportional odds* model, fitted by `polr()` in the package **MASS**, uses it and needs far fewer parameters [@agresti2013categorical].
+:::
+
+```{webr-r}
+#| label: multinom-webr
+#| autorun: false
+#| message: false
+#| warning: false
+library(nnet)
+
+# Try it: add mpg, horsepower or year to the model. Which predictors improve the
+# test accuracy? Does the AIC agree? Then change the baseline with relevel().
+fit <- multinom(origin ~ displacement + weight, data = auto_train, trace = FALSE)
+coef(fit)
+AIC(fit)
+
+pred <- predict(fit, auto_test)
+table(predicted = pred, actual = auto_test$origin)
+mean(pred == auto_test$origin)
+```
+
+:::{.callout-note appearance="minimal"}
+**Packages and commands.** **nnet**'s `multinom(formula, data, trace = FALSE)` fits the model, with the first level of the response as the baseline. `summary(fit)$coefficients` and `$standard.errors` hold the estimates and their standard errors, from which `pnorm` gives the $p$-values. `predict(fit, newdata)` gives the classes and `type = "probs"` the probabilities; `deviance` and `AIC` work as for `glm`. `relevel(y, "level")` changes the baseline, and `geom_raster` draws the regions.
+:::
+
+End of the commented-out section Multinomial Logistic Regression. -->
+
+## Summary
+
+- Logistic regression models the probability of a binary event by assuming that its log-odds are a linear function of the predictors. Linear regression is unsuitable, because it gives "probabilities" outside the interval from $0$ to $1$.
+- The odds are $\pi / (1 - \pi)$. A unit increase in a predictor adds $\beta_j$ to the log-odds and multiplies the odds by $e^{\beta_j}$, an odds ratio; its effect on the probability, $\beta_j \pi (1 - \pi)$, depends on where it starts, and is at most $\beta_j / 4$. An odds ratio is not a ratio of probabilities unless the event is rare.
+- The coefficients are estimated by maximum likelihood, using iteratively reweighted least squares. For large $n$ they are approximately normal, with covariance $(\mathbf{X}'\mathbf{W}\mathbf{X})^{-1}$; for small $n$ they are biased away from zero.
+- The probit and log-log links are alternatives to the logit, which rarely change the predictions much and lose the interpretation as odds ratios.
+- For binary data, Pearson and deviance residuals are not normal and the deviance is not an overall test. Use binned residuals and calibration tables, which can reveal departures from linearity on the log-odds scale; randomised quantile residuals restore the QQ plot.
+- The `z value` and `Pr(>|z|)` columns of the output of `glm()` test $\beta_j = 0$ with the other predictors in the model. Wald tests cover any linear hypothesis $\mathbf{H}'\boldsymbol{\beta} = \mathbf{b}$, and likelihood ratio tests compare nested models. Confidence intervals for a probability are built on the log-odds scale and transformed.
+- Pseudo-$R^2$ measures, AIC and BIC compare models on the training data; as a rough guide, a McFadden's $R^2$ of $0.2$ to $0.4$ already indicates an excellent fit. `anova()` tests terms in sequence and `drop1()` removes each one from the complete model, and they can give opposite answers. Tests after selection are too optimistic, and selection must be repeated inside each fold of a cross-validation.
+- A model with significant predictors may still predict nothing useful: at a threshold of $0.5$, the two-predictor attrition models predict that no one leaves, with an accuracy equal to the no-information rate. Compare accuracy with that rate, and use precision, recall, $F_1$, the ROC curve and the AUC when classes are unbalanced. The threshold should reflect the costs of the errors, $c_{\text{FP}} / (c_{\text{FP}} + c_{\text{FN}})$, and be chosen without the test set.
+- A logistic regression is a serious competitor even on prediction. On the attrition data it beat a single tree and an untuned random forest on every measure of probability, and on `Carseats` it beat every tree-based model.
+- A coefficient describes the effect of its predictor with the others held fixed, and a regression on one predictor alone can give the wrong sign: students default more often overall, but less often at a given balance. Strongly correlated predictors have unstable coefficients, and large variance inflation factors warn of this.
+- If the classes can be separated, the estimates diverge, and Wald tests can report that the best predictor is useless. Very large standard errors are the warning sign, even when `glm()` gives no warning. Firth's penalised likelihood gives finite estimates.
+- Over-dispersion concerns grouped data only, and is handled by the quasi-binomial family or a mixed model.
+
+<!-- Summary of the commented-out section Multinomial Logistic Regression (at the end):
+- With $J$ classes, the baseline-category logit model fits $J - 1$ sets of coefficients. Changing the baseline changes the coefficients but not the probabilities.
+-->
+
+## Exercises
+
+::::: panel-tabset
+## Exercise 1
+
+**Odds and coefficients by hand**
+
+1. On average, what fraction of people with odds of $0.37$ of defaulting on their credit card actually default? A person has a $16\%$ chance of defaulting. What are the odds [@james2021islr, Exercise 4.9]?
+2. Data on students give the fit $\hat{\beta}_0 = -6$, $\hat{\beta}_1 = 0.05$, $\hat{\beta}_2 = 1$ for the probability of an A, with $x_1$ the hours studied and $x_2$ the undergraduate GPA. What is the probability of an A for a student who studies for $40$ hours and has a GPA of $3.5$? How many hours would that student need for a $50\%$ chance [@james2021islr, Exercise 4.6]?
+3. Starting from @eq-logistic-function, show that $\log(\pi / (1 - \pi)) = \eta$ and that $d\pi / dx_j = \beta_j \pi (1 - \pi)$. Where is this slope largest?
+4. Using the $2 \times 2$ table of `student` and `default`, compute by hand the intercept and slope of `glm(default ~ student)` as a log-odds and a log odds ratio. Compute also the standard error of the slope from $\sqrt{1/a + 1/b + 1/c + 1/d}$, and compare with `summary()`.
+
+```{webr-r}
+#| label: ex1
+#| autorun: false
+
+tab <- table(credit$student, credit$default)
+tab
+
+fit <- glm(default ~ student, data = credit, family = binomial)
+summary(fit)$coefficients
+
+# your turn
+```
+
+## Exercise 2
+
+**Predicting the direction of the market**
+
+The data set `Weekly` in **ISLR2** contains $1089$ weekly returns of the S&P 500 stock index from 1990 to 2010 [@james2021islr, Exercise 4.13].
+
+1. Fit a logistic regression of `Direction` on the five lag variables and `Volume`, using all the data. Which predictors are significant? Which level of `Direction` is modelled?
+2. Compute the confusion matrix and the accuracy on the same data. Compare the accuracy with the no-information rate. What do the errors look like?
+3. Fit the model again with the data from 1990 to 2008 only, with `Lag2` as the only predictor, and compute the confusion matrix and accuracy for 2009 and 2010. Why must the split be by time here, and not random?
+4. Compute the AUC for that model on the test years. Would you use this model to invest? What does a significant $p$-value on all the data say here?
+
+```{webr-r}
+#| label: ex2
+#| autorun: false
+library(ISLR2)
+
+weekly <- ISLR2::Weekly
+str(weekly)
+fit <- glm(Direction ~ Lag1 + Lag2 + Lag3 + Lag4 + Lag5 + Volume, data = weekly, family = binomial)
+round(summary(fit)$coefficients, 3)
+
+# your turn
+```
+
+## Exercise 3
+
+**Inference by hand**
+
+Use the model `default ~ balance + student` for the `Default` data.
+
+1. Compute $(\mathbf{X}'\mathbf{W}\mathbf{X})^{-1}$ from the fitted probabilities, and compare with `vcov()`.
+2. Use the `wald_test()` function of this chapter to test that the coefficient of `student` is $0$. Compare with the $z$ test and with the likelihood ratio test of `drop1()`.
+3. Compute a $95\%$ confidence interval for the odds ratio of `student`, by the Wald method and by profile likelihood.
+4. Compute by hand a $95\%$ confidence interval for the probability of default of a student with a balance of $\$1\,800$, and check it with `predict(se.fit = TRUE)`.
+5. Compute the three pseudo-$R^2$ measures of this model, and the AIC from the definition.
+
+```{webr-r}
+#| label: ex3
+#| autorun: false
+
+wald_test <- function(fit, H, b = rep(0, ncol(H))) {
+  r <- t(H) %*% coef(fit) - b
+  W <- drop(t(r) %*% solve(t(H) %*% vcov(fit) %*% H) %*% r)
+  df <- qr(H)$rank
+  c(W = W, df = df, p_value = pchisq(W, df, lower.tail = FALSE))
+}
+
+fit <- glm(default ~ balance + student, data = credit, family = binomial)
+X <- model.matrix(fit)
+p <- fitted(fit)
+
+# your turn
+```
+
+## Exercise 4
+
+**Thresholds and costs**
+
+Use the attrition data and the model `att_model`, that is, `Attrition ~ . - Department`.
+
+1. Assign every employee in `att_train` to one of $5$ stratified folds, and compute out-of-fold probabilities.
+2. Plot the cross-validated precision, recall and $F_1$ score against the threshold. Which threshold has the largest $F_1$?
+3. Suppose that a false negative costs $10$ times as much as a false positive. What threshold does the formula give? What threshold has the lowest cross-validated cost?
+4. Evaluate the two thresholds, and the threshold of $0.5$, on `att_test`. How large are the differences compared with their standard errors?
+5. Does a stratified split matter here? Compare the share of leavers in the two sets over $1000$ simple random splits with $80\%$ for training.
+
+```{webr-r}
+#| label: ex4
+#| autorun: false
+
+K <- 5
+set.seed(1)
+folds <- integer(nrow(att_train))
+for (level in levels(att_train$Attrition)) {
+  rows <- which(att_train$Attrition == level)
+  folds[rows] <- sample(rep(1:K, length.out = length(rows)))
+}
+table(folds, att_train$Attrition)
+
+# your turn
+```
+
+## Exercise 5
+
+**Checking a model**
+
+1. Fit `Attrition ~ Age` on `att_train`. Draw the binned residuals against `Age`. Is the relationship linear on the log-odds scale?
+2. Try `poly(Age, 2)` and `log(Age)`. Which fits best by AIC? Which leaves the flattest binned residuals?
+3. Build a model with `OverTime`, `MonthlyIncome`, `Age` and `YearsAtCompany`, using the transformations you think best. Test whether adding `MaritalStatus` and its interaction with `OverTime` improves it, with a likelihood ratio test.
+4. Compute the Hosmer–Lemeshow test of your model with $g = 5$, $10$ and $20$. Does the conclusion depend on $g$? Show the calibration table.
+5. Simulate a new response from your fitted probabilities with `rbinom()`, refit the model to it, and draw the QQ plots of the Pearson and of the randomised quantile residuals. The model is now true by construction. What do the plots show?
+
+```{webr-r}
+#| label: ex5
+#| autorun: false
+#| message: false
+#| warning: false
+library(ggplot2)
+
+binned_residuals <- function(fit, x, bins = 10) {
+  res <- residuals(fit, type = "response")
+  g <- cut(x, unique(quantile(x, seq(0, 1, length.out = bins + 1))), include.lowest = TRUE)
+  data.frame(x = as.vector(tapply(x, g, mean)),
+             mean_residual = as.vector(tapply(res, g, mean)),
+             se = as.vector(tapply(res, g, sd) / sqrt(table(g))))
+}
+
+calibration_table <- function(prob, y, g = 10) {
+  group <- cut(prob, unique(quantile(prob, seq(0, 1, length.out = g + 1))), include.lowest = TRUE)
+  data.frame(n = as.vector(table(group)),
+             predicted = as.vector(tapply(prob, group, mean)),
+             observed = as.vector(tapply(y, group, mean)))
+}
+
+hosmer_lemeshow <- function(fit, g = 10) {
+  tab <- calibration_table(fitted(fit), fit$y, g)
+  O <- tab$n * tab$observed
+  E <- tab$n * tab$predicted
+  HL <- sum((O - E)^2 / (E * (1 - E / tab$n)))
+  c(HL = HL, df = nrow(tab) - 2, p_value = pchisq(HL, nrow(tab) - 2, lower.tail = FALSE))
+}
+
+quantile_residuals <- function(fit) {
+  p <- fitted(fit)
+  lower <- ifelse(fit$y == 1, 1 - p, 0)
+  upper <- ifelse(fit$y == 1, 1, 1 - p)
+  qnorm(runif(length(p), lower, upper))
+}
+
+fit <- glm(Attrition ~ Age, data = att_train, family = binomial)
+
+# your turn
+```
+
+## Exercise 6
+
+**Three species of iris**
+
+1. For versicolor against virginica alone, fit a `glm()` with each of the four measurements in turn. Which ones produce a warning, if any? Which has the lowest AIC?
+2. Apply the `firth()` function of this chapter to setosa against the others with `Petal.Length`, and compare the estimates and the predicted probabilities with those of `glm()`.
+
+<!-- Parts of this exercise for the commented-out section Multinomial Logistic Regression. To restore them, make them parts 1, 2 and 4, and add to the box below
+#| message: false, #| warning: false, library(nnet), fit <- multinom(Species ~ Petal.Length + Petal.Width, data = iris, trace = FALSE) and summary(fit):
+1. Fit `multinom(Species ~ Petal.Length + Petal.Width, data = iris)`, with `setosa` as the baseline. Look at the size of the coefficients and their standard errors. What is wrong?
+2. Fit the same model with `Sepal.Length + Sepal.Width` instead. Are the coefficients more reasonable? Why?
+4. Use stratified halves of the data to compare the test accuracy of the two multinomial models, and of the classification tree of the previous chapter.
+-->
+
+```{webr-r}
+#| label: ex6
+#| autorun: false
+
+firth <- function(X, y, tol = 1e-8, maxit = 100) {
+  beta <- rep(0, ncol(X))
+  for (it in 1:maxit) {
+    p <- 1 / (1 + exp(-drop(X %*% beta)))
+    w <- p * (1 - p)
+    V <- solve(crossprod(X, w * X))
+    h <- w * rowSums((X %*% V) * X)
+    step <- drop(V %*% crossprod(X, y - p + h * (0.5 - p)))
+    beta <- beta + step
+    if (max(abs(step)) < tol) break
+  }
+  beta
+}
+
+# your turn
+```
+:::::
+
+## References {.unnumbered}
