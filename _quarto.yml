@@ -16,16 +16,16 @@ book:
         - chapters/Exam-Sample.qmd
         - chapters/Outlier_Detection.qmd
         - chapters/missing_values.qmd
-    - part: "Dimension Reduction"
+    - part: "Unsupervised Learning"
       chapters:
         - chapters/pca.qmd
         - chapters/clustering.qmd
     # - part: "Clustering"
     #   chapters:
     #     - chapters/clustering_projects.qmd
-    - part: "Classification"
+    - part: "Supervised Learning"
       chapters:
-        - chapters/Decision_trees.qmd
+        - chapters/decision_trees.qmd
         - chapters/logistic_regression.qmd
     - part: "Data"
       chapters: 

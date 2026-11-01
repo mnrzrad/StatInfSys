@@ -985,7 +985,7 @@ Grown on $75$ flowers, the tree splits twice on `Petal.Length`, where the tree g
 
 A classification tree predicts the class with the larger probability, which for two classes means using a *threshold* of $0.5$. Other thresholds give other classifiers: lowering it predicts "Yes" more often, which raises the sensitivity and lowers the specificity. The *receiver operating characteristic* (ROC) curve shows this trade-off for every possible threshold, by plotting the sensitivity against the false positive rate. The *area under the curve* (AUC) summarises it in one number: $0.5$ for a classifier that guesses at random, $1$ for one that separates the classes perfectly. The AUC is also the probability that a randomly chosen positive observation receives a higher predicted probability than a randomly chosen negative one, with ties counting one half [@fawcett2006roc].
 
-We compare the tree with a logistic regression on the same predictors (Classification chapter). Both functions below are written directly from these definitions:
+We compare the tree with a logistic regression on the same predictors (Logistic Regression chapter). Both functions below are written directly from these definitions:
 
 ```{r}
 #| label: roc
@@ -1905,7 +1905,7 @@ ggplot(lin, aes(x, y)) +
   theme_minimal()
 ```
 
-The Carseats data are an example of the first kind: in this simulated data set the sales are close to a linear function of the predictors (a linear regression of `Sales` on the ten predictors explains $87\%$ of its variance). A logistic regression for `High` (Classification chapter) does far better than the tree:
+The Carseats data are an example of the first kind: in this simulated data set the sales are close to a linear function of the predictors (a linear regression of `Sales` on the ten predictors explains $87\%$ of its variance). A logistic regression for `High` (Logistic Regression chapter) does far better than the tree:
 
 ```{r}
 #| label: carseats-logistic
