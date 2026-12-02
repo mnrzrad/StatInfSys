@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -94,14 +94,15 @@ div.csl-indent {
 <link href="../chapters/missing_values.html" rel="prev">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-7b41b65cdd4b030162f185184962183e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-fd437c11ef914449285a5c26e0daa494.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -1716,17 +1717,17 @@ window.Quarto = {
 <link rel="stylesheet" href="../libs/style.css">
 </head>
 
-<body class="nav-sidebar floating quarto-light">
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-  <nav class="quarto-secondary-nav">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
     <div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/pca.html">Dimension Reduction</a></li><li class="breadcrumb-item"><a href="../chapters/pca.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Principal Component Analysis</span></a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/pca.html">Unsupervised Learning</a></li><li class="breadcrumb-item"><a href="../chapters/pca.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Principal Component Analysis</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
         <i class="bi bi-search"></i>
@@ -1737,7 +1738,7 @@ window.Quarto = {
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
       <a href="../">Statistics and Information Systems</a> 
@@ -1758,13 +1759,10 @@ window.Quarto = {
 </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
- <span class="menu-text">Explanatory Data Analysis</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Explanatory Data Analysis</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/chapter4_EDA.html" class="sidebar-item-text sidebar-link">
@@ -1811,13 +1809,10 @@ window.Quarto = {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
- <span class="menu-text">Dimension Reduction</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Unsupervised Learning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/pca.html" class="sidebar-item-text sidebar-link active">
@@ -1834,34 +1829,34 @@ window.Quarto = {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
- <span class="menu-text">Classification</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Supervised Learning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../chapters/Decision_trees.html" class="sidebar-item-text sidebar-link">
+  <a href="../chapters/decision_trees.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Decision Trees</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/logistic_regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Logistic Regression</span></span></a>
   </div>
 </li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
- <span class="menu-text">Data</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Data</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/chapter1_data_ethics.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Data Ethics</span></span></a>
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Data Ethics</span></span></a>
   </div>
 </li>
       </ul>
@@ -1872,7 +1867,7 @@ window.Quarto = {
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
@@ -1962,7 +1957,7 @@ window.Quarto = {
 </nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
+<main class="content" id="quarto-document-content" tabindex="-1">
 <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.47.0/min/vs/loader.js"></script>
 <script type="module" id="qwebr-monaco-editor-init">
 
@@ -2248,7 +2243,7 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
 }
 </script>
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/pca.html">Dimension Reduction</a></li><li class="breadcrumb-item"><a href="../chapters/pca.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Principal Component Analysis</span></a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/pca.html">Unsupervised Learning</a></li><li class="breadcrumb-item"><a href="../chapters/pca.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Principal Component Analysis</span></a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Principal Component Analysis</span></h1>
 </div>
@@ -2269,7 +2264,7 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
 
 <p><em>Principal Component Analysis</em> (PCA) is a technique used to replace a set of correlated variables by a smaller set of new, uncorrelated variables — the <em>principal components</em> — that retain as much of the original variability as possible.</p>
 <p>Where clustering looks for structure among the <strong>rows</strong> of a data set (which clients resemble each other?), PCA looks for structure among the <strong>columns</strong> (which variables carry the same information?). The two questions are complementary, and in practice PCA is very often the step that comes <em>before</em> clustering or classification.</p>
-<p>PCA was introduced by <span class="citation" data-cites="pearson1901">Pearson (<a href="pca.html#ref-pearson1901" role="doc-biblioref">1901</a>)</span> as a problem of fitting lines and planes to a cloud of points, and developed in its modern statistical form by <span class="citation" data-cites="hotelling1933">Hotelling (<a href="pca.html#ref-hotelling1933" role="doc-biblioref">1933</a>)</span>. A comprehensive treatment is given by <span class="citation" data-cites="jolliffe2002">Jolliffe (<a href="pca.html#ref-jolliffe2002" role="doc-biblioref">2002</a>)</span>.</p>
+<p>PCA was introduced by <span class="citation" data-cites="pearson1901">Pearson (<a href="#ref-pearson1901" role="doc-biblioref">1901</a>)</span> as a problem of fitting lines and planes to a cloud of points, and developed in its modern statistical form by <span class="citation" data-cites="hotelling1933">Hotelling (<a href="#ref-hotelling1933" role="doc-biblioref">1933</a>)</span>. A comprehensive treatment is given by <span class="citation" data-cites="jolliffe2002">Jolliffe (<a href="#ref-jolliffe2002" role="doc-biblioref">2002</a>)</span>.</p>
 <section id="why-reduce-dimension" class="level2" data-number="9.1">
 <h2 data-number="9.1" class="anchored" data-anchor-id="why-reduce-dimension"><span class="header-section-number">9.1</span> Why Reduce Dimension?</h2>
 <p>A retail bank stores dozens — often hundreds — of numeric attributes per client: balances across several account types, transaction counts by channel, credit exposure, tenure, product holdings, contact history. An insurer stores a similar volume per policy. Working with all of them at once creates four practical difficulties.</p>
@@ -2577,7 +2572,7 @@ Tip
 <p>Both come from the factor-analysis tradition. They do not decide whether PCA can be computed — it always can — but whether it is likely to produce a useful reduction.</p>
 <section id="bartletts-test-of-sphericity" class="level3" data-number="9.3.1">
 <h3 data-number="9.3.1" class="anchored" data-anchor-id="bartletts-test-of-sphericity"><span class="header-section-number">9.3.1</span> Bartlett’s Test of Sphericity</h3>
-<p>Bartlett’s test <span class="citation" data-cites="bartlett1950">(<a href="pca.html#ref-bartlett1950" role="doc-biblioref">Bartlett 1950</a>)</span> tests the hypothesis that the population correlation matrix is the identity: <span class="math display">\[
+<p>Bartlett’s test <span class="citation" data-cites="bartlett1950">(<a href="#ref-bartlett1950" role="doc-biblioref">Bartlett 1950</a>)</span> tests the hypothesis that the population correlation matrix is the identity: <span class="math display">\[
 H_0: \mathbf{R} = \mathbf{I}_p
 \qquad \text{versus} \qquad
 H_1: \mathbf{R} \neq \mathbf{I}_p .
@@ -2636,7 +2631,7 @@ Warning
 </section>
 <section id="the-kaisermeyerolkin-measure-of-sampling-adequacy" class="level3" data-number="9.3.2">
 <h3 data-number="9.3.2" class="anchored" data-anchor-id="the-kaisermeyerolkin-measure-of-sampling-adequacy"><span class="header-section-number">9.3.2</span> The Kaiser–Meyer–Olkin Measure of Sampling Adequacy</h3>
-<p>The KMO measure <span class="citation" data-cites="kaiser1970 kaiser1974">(<a href="pca.html#ref-kaiser1970" role="doc-biblioref">Kaiser 1970</a>, <a href="pca.html#ref-kaiser1974" role="doc-biblioref">1974</a>)</span> compares the ordinary correlations with the <strong>partial correlations</strong> — the correlation between two variables after the linear effect of all the others has been removed. The partial correlations are read off the inverse of the correlation matrix, <span class="math inline">\(\mathbf{Q} = \mathbf{R}^{-1}\)</span>: <span class="math display">\[
+<p>The KMO measure <span class="citation" data-cites="kaiser1970 kaiser1974">(<a href="#ref-kaiser1970" role="doc-biblioref">Kaiser 1970</a>, <a href="#ref-kaiser1974" role="doc-biblioref">1974</a>)</span> compares the ordinary correlations with the <strong>partial correlations</strong> — the correlation between two variables after the linear effect of all the others has been removed. The partial correlations are read off the inverse of the correlation matrix, <span class="math inline">\(\mathbf{Q} = \mathbf{R}^{-1}\)</span>: <span class="math display">\[
 a_{ij} = -\frac{q_{ij}}{\sqrt{q_{ii}\, q_{jj}}} .
 \]</span></p>
 <p>The logic is this. If variables <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span> are correlated <em>because</em> both reflect a common underlying dimension that other variables also reflect, then controlling for those other variables removes most of the link and <span class="math inline">\(a_{ij}\)</span> is small. If instead the two are linked only to each other, the partial correlation stays as large as the raw one. Components summarise the first kind of correlation, not the second.</p>
@@ -2877,7 +2872,7 @@ Note
 <p>Two readings of the same result:</p>
 <ul>
 <li><strong>Maximum variance</strong>: the first component is the direction along which the clients are most spread out.</li>
-<li><strong>Best fit</strong>: the first component is also the line that minimises the sum of squared <em>perpendicular</em> distances from the points to the line. This is the geometry of <span class="citation" data-cites="pearson1901">Pearson (<a href="pca.html#ref-pearson1901" role="doc-biblioref">1901</a>)</span>, and it is not the same as the line fitted by ordinary least squares, which minimises <em>vertical</em> distances to a designated response variable.</li>
+<li><strong>Best fit</strong>: the first component is also the line that minimises the sum of squared <em>perpendicular</em> distances from the points to the line. This is the geometry of <span class="citation" data-cites="pearson1901">Pearson (<a href="#ref-pearson1901" role="doc-biblioref">1901</a>)</span>, and it is not the same as the line fitted by ordinary least squares, which minimises <em>vertical</em> distances to a designated response variable.</li>
 </ul>
 <p>Both descriptions define the same direction, which is why PCA can be presented either as variance maximisation or as low-dimensional approximation.</p>
 </div>
@@ -2954,11 +2949,11 @@ Note
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(e<span class="sc">$</span>values <span class="sc">-</span> pca<span class="sc">$</span>sdev<span class="sc">^</span><span class="dv">2</span>))                        <span class="co"># eigenvalues agree</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 9.769963e-15</code></pre>
+<pre><code>[1] 1.287859e-14</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">abs</span>(e<span class="sc">$</span>vectors[, <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">abs</span>(pca<span class="sc">$</span>rotation[, <span class="dv">1</span>]))) <span class="co"># first direction agrees</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 1.026956e-15</code></pre>
+<pre><code>[1] 4.996004e-16</code></pre>
 </div>
 </div>
 <p>Both differences are of the order of <span class="math inline">\(10^{-14}\)</span> — machine precision. And through the SVD:</p>
@@ -3146,7 +3141,7 @@ The dotted line at $1$ marks the variance of either original variable. Every dir
 In $p$ dimensions exactly the same thing happens: the cloud is a $p$-dimensional ellipsoid and PCA turns it until its longest axis lies along the first coordinate, its next longest along the second, and so on. What is lost above three dimensions is only our ability to look at it directly — hence the correlation circle and the biplot of @sec-visualising, which are two-dimensional windows onto that same rotation.
 :::
 
-```jjmfzyxf
+```evpgguhx
 #| label: rot-try
 #| autorun: false
 
@@ -3284,7 +3279,7 @@ Note
 <h3 data-number="9.6.4" class="anchored" data-anchor-id="reconstruction"><span class="header-section-number">9.6.4</span> Reconstruction</h3>
 <p>Keeping only <span class="math inline">\(k\)</span> components and rotating back gives an approximation to the standardised data: <span class="math display">\[
 \hat{\mathbf{Z}}_{(k)} = \mathbf{Y}_{(k)}\,\mathbf{A}_{(k)}^{\top},
-\]</span> where <span class="math inline">\(\mathbf{Y}_{(k)}\)</span> holds the first <span class="math inline">\(k\)</span> score columns and <span class="math inline">\(\mathbf{A}_{(k)}\)</span> the first <span class="math inline">\(k\)</span> loading columns. The Eckart–Young theorem <span class="citation" data-cites="eckart1936">(<a href="pca.html#ref-eckart1936" role="doc-biblioref">Eckart and Young 1936</a>)</span> states that this is the <strong>best possible rank-<span class="math inline">\(k\)</span> approximation</strong> of <span class="math inline">\(\mathbf{Z}\)</span> in the least-squares sense: no other set of <span class="math inline">\(k\)</span> linear combinations reconstructs the data with smaller squared error.</p>
+\]</span> where <span class="math inline">\(\mathbf{Y}_{(k)}\)</span> holds the first <span class="math inline">\(k\)</span> score columns and <span class="math inline">\(\mathbf{A}_{(k)}\)</span> the first <span class="math inline">\(k\)</span> loading columns. The Eckart–Young theorem <span class="citation" data-cites="eckart1936">(<a href="#ref-eckart1936" role="doc-biblioref">Eckart and Young 1936</a>)</span> states that this is the <strong>best possible rank-<span class="math inline">\(k\)</span> approximation</strong> of <span class="math inline">\(\mathbf{Z}\)</span> in the least-squares sense: no other set of <span class="math inline">\(k\)</span> linear combinations reconstructs the data with smaller squared error.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>Z <span class="ot">&lt;-</span> <span class="fu">scale</span>(X)</span>
 <span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">6</span>, <span class="dv">8</span>)) {</span>
@@ -3321,7 +3316,7 @@ k = 8  mean squared error = 0.093   variance retained = 90.7%</code></pre>
 <p>There is no test that settles this question. The usual practice is to look at several criteria and take a decision that is defensible both statistically and substantively.</p>
 <section id="the-scree-plot" class="level3" data-number="9.7.1">
 <h3 data-number="9.7.1" class="anchored" data-anchor-id="the-scree-plot"><span class="header-section-number">9.7.1</span> The Scree Plot</h3>
-<p>Plot the eigenvalues against their index and look for an “elbow” — the point after which the curve flattens into a scree slope of small, roughly equal eigenvalues <span class="citation" data-cites="cattell1966">(<a href="pca.html#ref-cattell1966" role="doc-biblioref">Cattell 1966</a>)</span>. Components before the elbow are taken as signal, those after as noise.</p>
+<p>Plot the eigenvalues against their index and look for an “elbow” — the point after which the curve flattens into a scree slope of small, roughly equal eigenvalues <span class="citation" data-cites="cattell1966">(<a href="#ref-cattell1966" role="doc-biblioref">Cattell 1966</a>)</span>. Components before the elbow are taken as signal, those after as noise.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_eig</span>(pca, <span class="at">addlabels =</span> <span class="cn">TRUE</span>, <span class="at">choice =</span> <span class="st">"eigenvalue"</span>,</span>
 <span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>         <span class="at">barfill =</span> <span class="st">"steelblue"</span>, <span class="at">barcolor =</span> <span class="st">"steelblue"</span>) <span class="sc">+</span></span>
@@ -3363,7 +3358,7 @@ k = 8  mean squared error = 0.093   variance retained = 90.7%</code></pre>
 </section>
 <section id="the-kaiser-criterion" class="level3" data-number="9.7.3">
 <h3 data-number="9.7.3" class="anchored" data-anchor-id="the-kaiser-criterion"><span class="header-section-number">9.7.3</span> The Kaiser Criterion</h3>
-<p>On the correlation matrix, retain components with <span class="math inline">\(\lambda_k &gt; 1\)</span> <span class="citation" data-cites="kaiser1960">(<a href="pca.html#ref-kaiser1960" role="doc-biblioref">Kaiser 1960</a>)</span>. The logic is direct: a component explaining less than one standardised variable’s worth of variance is not a summary of anything.</p>
+<p>On the correlation matrix, retain components with <span class="math inline">\(\lambda_k &gt; 1\)</span> <span class="citation" data-cites="kaiser1960">(<a href="#ref-kaiser1960" role="doc-biblioref">Kaiser 1960</a>)</span>. The logic is direct: a component explaining less than one standardised variable’s worth of variance is not a summary of anything.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(pca<span class="sc">$</span>sdev<span class="sc">^</span><span class="dv">2</span> <span class="sc">&gt;</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -3849,7 +3844,7 @@ Tip
 <p>This is a different operation from the rotation of <a href="#sec-first-pc" class="quarto-xref"><span>Section 9.5.1</span></a>. There, rotating the axes <em>was</em> the PCA — the whole <span class="math inline">\(p\)</span>-dimensional basis was turned so that the first axis caught the most variance. Here we take the <span class="math inline">\(k\)</span> retained components as given and rotate only within them, deliberately giving up the maximum-variance ordering in exchange for readability.</p>
 <section id="simple-structure" class="level3" data-number="9.10.1">
 <h3 data-number="9.10.1" class="anchored" data-anchor-id="simple-structure"><span class="header-section-number">9.10.1</span> Simple Structure</h3>
-<p>The target is what <span class="citation" data-cites="thurstone1947">Thurstone (<a href="pca.html#ref-thurstone1947" role="doc-biblioref">1947</a>)</span> called <strong>simple structure</strong>: a loadings matrix in which</p>
+<p>The target is what <span class="citation" data-cites="thurstone1947">Thurstone (<a href="#ref-thurstone1947" role="doc-biblioref">1947</a>)</span> called <strong>simple structure</strong>: a loadings matrix in which</p>
 <ul>
 <li>each variable loads strongly on <strong>one</strong> component and near zero on the others,</li>
 <li>each component has a handful of large loadings and many small ones,</li>
@@ -3943,7 +3938,7 @@ Q(\mathbf{L}^{*}) \;=\; \sum_{c=1}^{k}\sum_{j=1}^{p} l_{jc}^{*4} \;-\; \frac{\ga
 </tr>
 </tbody>
 </table>
-<p>Varimax <span class="citation" data-cites="kaiser1958">(<a href="pca.html#ref-kaiser1958" role="doc-biblioref">Kaiser 1958</a>)</span> is the one to reach for unless you have a reason not to.</p>
+<p>Varimax <span class="citation" data-cites="kaiser1958">(<a href="#ref-kaiser1958" role="doc-biblioref">Kaiser 1958</a>)</span> is the one to reach for unless you have a reason not to.</p>
 <p><code>GPArotation</code> parameterises the same family through the Crawford-Ferguson constant <span class="math inline">\(\kappa = \gamma/p\)</span>, which is why equamax appears below as <code>kappa = k / (2 * ncol(X))</code> rather than as <span class="math inline">\(\gamma = k/2\)</span>. The two are the same rotation.</p>
 </section>
 <section id="varimax-on-the-bank-portfolio" class="level3" data-number="9.10.3">
@@ -4029,7 +4024,7 @@ varimax   29.1 17.4 13.7 15.0</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb90"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb90-1"><a href="#cb90-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">rowSums</span>(RC<span class="sc">^</span><span class="dv">2</span>) <span class="sc">-</span> <span class="fu">rowSums</span>(L<span class="sc">^</span><span class="dv">2</span>)))     <span class="co"># communalities</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 1.221245e-15</code></pre>
+<pre><code>[1] 9.992007e-16</code></pre>
 </div>
 </div>
 <p>The total retained variance is <span class="math inline">\(75.1\%\)</span> either way and no communality moves by more than <span class="math inline">\(10^{-15}\)</span>. What changed is the <em>split</em>: the first component gave up <span class="math inline">\(31.2\% \to 29.1\%\)</span> and the second <span class="math inline">\(22.6\% \to 17.4\%\)</span>, while the fourth rose from <span class="math inline">\(7.9\%\)</span> to <span class="math inline">\(15.0\%\)</span> — and RC4 now explains more than RC3, so the components are genuinely no longer in order.</p>
@@ -4092,7 +4087,7 @@ Warning
 </section>
 <section id="oblique-rotations" class="level3" data-number="9.10.5">
 <h3 data-number="9.10.5" class="anchored" data-anchor-id="oblique-rotations"><span class="header-section-number">9.10.5</span> Oblique Rotations</h3>
-<p>Orthogonal rotation keeps the components uncorrelated. That is a convenience, not a fact about the world: real constructs are often related, and forcing right angles can prevent simple structure from being reached at all. <strong>Oblique</strong> rotations — <em>promax</em> <span class="citation" data-cites="hendrickson1964">(<a href="pca.html#ref-hendrickson1964" role="doc-biblioref">Hendrickson and White 1964</a>)</span>, <em>oblimin</em>, <em>quartimin</em> — drop the constraint.</p>
+<p>Orthogonal rotation keeps the components uncorrelated. That is a convenience, not a fact about the world: real constructs are often related, and forcing right angles can prevent simple structure from being reached at all. <strong>Oblique</strong> rotations — <em>promax</em> <span class="citation" data-cites="hendrickson1964">(<a href="#ref-hendrickson1964" role="doc-biblioref">Hendrickson and White 1964</a>)</span>, <em>oblimin</em>, <em>quartimin</em> — drop the constraint.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb94"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb94-1"><a href="#cb94-1" aria-hidden="true" tabindex="-1"></a>pm  <span class="ot">&lt;-</span> <span class="fu">promax</span>(L)</span>
 <span id="cb94-2"><a href="#cb94-2" aria-hidden="true" tabindex="-1"></a>Phi <span class="ot">&lt;-</span> <span class="fu">solve</span>(<span class="fu">t</span>(pm<span class="sc">$</span>rotmat) <span class="sc">%*%</span> pm<span class="sc">$</span>rotmat)      <span class="co"># component correlation matrix</span></span>
@@ -4160,11 +4155,11 @@ Note
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb100"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb100-1"><a href="#cb100-1" aria-hidden="true" tabindex="-1"></a><span class="fu">signif</span>(<span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">cor</span>(RCscores)[<span class="fu">upper.tri</span>(<span class="fu">diag</span>(k))])), <span class="dv">3</span>)    <span class="co"># still uncorrelated</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 3.26e-16</code></pre>
+<pre><code>[1] 2.13e-15</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb102"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb102-1"><a href="#cb102-1" aria-hidden="true" tabindex="-1"></a><span class="fu">signif</span>(<span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">cor</span>(PMscores) <span class="sc">-</span> Phi)), <span class="dv">3</span>)                  <span class="co"># promax: exactly Phi</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 1.67e-15</code></pre>
+<pre><code>[1] 1.89e-15</code></pre>
 </div>
 </div>
 <p>Each column now reads as a score on a named construct: RC4 correlates <span class="math inline">\(-0.906\)</span> with age, so it is a youth-and-recency index on a standard-deviation scale. The promax scores carry the <span class="math inline">\(0.43\)</span> between digital engagement and life stage, so anything downstream that assumes uncorrelated inputs has to allow for it.</p>
@@ -4536,13 +4531,13 @@ Caution
 <span id="cb123-2"><a href="#cb123-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb123-3"><a href="#cb123-3" aria-hidden="true" tabindex="-1"></a><span class="fu">signif</span>(<span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">abs</span>(mds) <span class="sc">-</span> <span class="fu">abs</span>(pca<span class="sc">$</span>x[, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]))), <span class="dv">3</span>)   <span class="co"># identical, up to the sign of each axis</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 3.34e-14</code></pre>
+<pre><code>[1] 2.8e-14</code></pre>
 </div>
 </div>
 <p>The interesting case is the one PCA cannot reach. Feed MDS a dissimilarity that is <em>not</em> Euclidean — Gower’s coefficient for mixed numeric and categorical data, a correlation distance, an edit distance between strings — and you get a map of the clients even though no variable matrix exists. <em>Non-metric</em> MDS goes further still, preserving only the rank order of the dissimilarities, which is the right choice when the dissimilarities are ordinal.</p>
 <p><strong>Nonlinear methods</strong> drop the linearity. Kernel PCA runs an ordinary PCA in a feature space reached through a kernel. <em>t</em>-SNE and UMAP take a different view again: rather than preserving variance or global distance, they try to keep each point’s <em>near neighbours</em> near, which is what makes them so effective at showing clusters in high-dimensional data. UMAP is the faster of the two, keeps more of the global structure, and — unlike <em>t</em>-SNE — can place new points on an existing map.</p>
 <p><strong>On large data</strong>, the pressure is usually computational rather than conceptual, and it comes in two forms. With many rows and columns, a truncated or randomised SVD returns the leading <span class="math inline">\(k\)</span> components without ever forming the full decomposition, and works on sparse matrices that would not fit in memory as a dense one. With very many columns, random projection is cheaper still: project onto random directions and, by the Johnson–Lindenstrauss lemma, pairwise distances survive to within a controllable error. Autoencoders — neural networks trained to reconstruct their own input through a narrow layer — are the nonlinear version of the same idea, and scale to data far beyond what <code>prcomp</code> will hold.</p>
-<p><strong>NIPALS</strong> — <em>nonlinear iterative partial least squares</em> <span class="citation" data-cites="wold1966">(<a href="pca.html#ref-wold1966" role="doc-biblioref">Wold 1966</a>)</span> — is the oldest algorithm that computes only the leading components. It never forms <span class="math inline">\(\mathbf{S}\)</span>. Each component is found by alternating two least-squares regressions on the residual matrix <span class="math inline">\(\mathbf{E}\)</span>, which starts as <span class="math inline">\(\mathbf{Z}\)</span>. Given a guess at the scores <span class="math inline">\(\mathbf{y}\)</span>, regress each column of <span class="math inline">\(\mathbf{E}\)</span> on <span class="math inline">\(\mathbf{y}\)</span> and normalise the coefficients to obtain the loadings <span class="math inline">\(\mathbf{a}\)</span>; then regress each row of <span class="math inline">\(\mathbf{E}\)</span> on <span class="math inline">\(\mathbf{a}\)</span> to update the scores, <span class="math inline">\(\mathbf{y} = \mathbf{E}\mathbf{a}\)</span>. Repeat until <span class="math inline">\(\mathbf{y}\)</span> settles, then <em>deflate</em>, <span class="math inline">\(\mathbf{E} \leftarrow \mathbf{E} - \mathbf{y}\mathbf{a}^{\top}\)</span>, and start on the next component. Combining the two regressions gives <span class="math inline">\(\mathbf{a} \propto \mathbf{E}^{\top}\mathbf{E}\,\mathbf{a}\)</span>, so this is the power method, converging to the eigenvector of the largest remaining eigenvalue at a rate set by the ratio of the next eigenvalue to that one. Because each regression is a sum over cells, it can simply skip missing ones, and NIPALS gives a PCA of incomplete data without deleting any client — provided the cells are missing at random.</p>
+<p><strong>NIPALS</strong> — <em>nonlinear iterative partial least squares</em> <span class="citation" data-cites="wold1966">(<a href="#ref-wold1966" role="doc-biblioref">Wold 1966</a>)</span> — is the oldest algorithm that computes only the leading components. It never forms <span class="math inline">\(\mathbf{S}\)</span>. Each component is found by alternating two least-squares regressions on the residual matrix <span class="math inline">\(\mathbf{E}\)</span>, which starts as <span class="math inline">\(\mathbf{Z}\)</span>. Given a guess at the scores <span class="math inline">\(\mathbf{y}\)</span>, regress each column of <span class="math inline">\(\mathbf{E}\)</span> on <span class="math inline">\(\mathbf{y}\)</span> and normalise the coefficients to obtain the loadings <span class="math inline">\(\mathbf{a}\)</span>; then regress each row of <span class="math inline">\(\mathbf{E}\)</span> on <span class="math inline">\(\mathbf{a}\)</span> to update the scores, <span class="math inline">\(\mathbf{y} = \mathbf{E}\mathbf{a}\)</span>. Repeat until <span class="math inline">\(\mathbf{y}\)</span> settles, then <em>deflate</em>, <span class="math inline">\(\mathbf{E} \leftarrow \mathbf{E} - \mathbf{y}\mathbf{a}^{\top}\)</span>, and start on the next component. Combining the two regressions gives <span class="math inline">\(\mathbf{a} \propto \mathbf{E}^{\top}\mathbf{E}\,\mathbf{a}\)</span>, so this is the power method, converging to the eigenvector of the largest remaining eigenvalue at a rate set by the ratio of the next eigenvalue to that one. Because each regression is a sum over cells, it can simply skip missing ones, and NIPALS gives a PCA of incomplete data without deleting any client — provided the cells are missing at random.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 23%">
@@ -4722,7 +4717,7 @@ Warning
 3. PC1 is not significant. Is that a failure of PCA? Explain.
 4. Split the data into $70\%$ training and $30\%$ test. Fit the PCA on the training set only, apply it to the test set with `predict()`, and compare the test-set accuracy of the two models. Why would fitting the PCA on the full data set be wrong?
 
-```jjmfzyxf
+```evpgguhx
 #| label: ex6
 #| autorun: false
 
@@ -4739,294 +4734,49 @@ END OF COMMENTED-OUT EXERCISE -->
 </section>
 <section id="references" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="references">References</h2>
+
+
 <div id="refs" class="references csl-bib-body hanging-indent" role="list">
 <div id="ref-bartlett1950" class="csl-entry" role="listitem">
-Bartlett, Maurice S. 1950. <span>“Tests of Significance in Factor
-Analysis.”</span> <em>British Journal of Statistical Psychology</em> 3
-(2): 77–85.
-</div>
-<div id="ref-Bezdek2002" class="csl-entry" role="listitem">
-Bezdek, J. C., and R. J. Hathaway. 2002. <span>“VAT: A Tool for Visual
-Assessment of (Cluster) Tendency.”</span> <em>Proceedings of the 2002
-International Joint Conference on Neural Networks. IJCNN’02 (Cat.
-No.02CH37290)</em> 3: 2225–30.
-</div>
-<div id="ref-boehmke2019hands" class="csl-entry" role="listitem">
-Boehmke, Bradley, and Brandon M. Greenwell. 2019. <em>Hands-on Machine
-Learning with <span>R</span></em>. Chapman; Hall/CRC. <a href="https://bradleyboehmke.github.io/HOML/">https://bradleyboehmke.github.io/HOML/</a>.
-</div>
-<div id="ref-breiman1996bagging" class="csl-entry" role="listitem">
-Breiman, Leo. 1996. <span>“Bagging Predictors.”</span> <em>Machine
-Learning</em> 24 (2): 123–40.
-</div>
-<div id="ref-breiman2001random" class="csl-entry" role="listitem">
-Breiman, Leo. 2001. <span>“Random Forests.”</span> <em>Machine
-Learning</em> 45 (1): 5–32.
-</div>
-<div id="ref-breiman1984cart" class="csl-entry" role="listitem">
-Breiman, Leo, Jerome H. Friedman, Richard A. Olshen, and Charles J.
-Stone. 1984. <em>Classification and Regression Trees</em>. Wadsworth.
-</div>
-<div id="ref-brier1950verification" class="csl-entry" role="listitem">
-Brier, Glenn W. 1950. <span>“Verification of Forecasts Expressed in
-Terms of Probability.”</span> <em>Monthly Weather Review</em> 78 (1):
-1–3.
-</div>
-<div id="ref-brock2008clvalid" class="csl-entry" role="listitem">
-Brock, Guy, Vasyl Pihur, Susmita Datta, and Somnath Datta. 2008.
-<span>“clValid: An r Package for Cluster Validation.”</span> <em>Journal
-of Statistical Software</em> 25 (4): 1–22. <a href="https://doi.org/10.18637/jss.v025.i04">https://doi.org/10.18637/jss.v025.i04</a>.
+Bartlett, Maurice S. 1950. <span>“Tests of Significance in Factor Analysis.”</span> <em>British Journal of Statistical Psychology</em> 3 (2): 77–85.
 </div>
 <div id="ref-cattell1966" class="csl-entry" role="listitem">
-Cattell, Raymond B. 1966. <span>“The Scree Test for the Number of
-Factors.”</span> <em>Multivariate Behavioral Research</em> 1 (2):
-245–76.
-</div>
-<div id="ref-charrad2014nbclust" class="csl-entry" role="listitem">
-Charrad, Malika, Nadia Ghazzali, Véronique Boiteau, and Azam Niknafs.
-2014. <span>“NbClust: An r Package for Determining the Relevant Number
-of Clusters in a Data Set.”</span> <em>Journal of Statistical
-Software</em> 61 (6): 1–36. <a href="https://doi.org/10.18637/jss.v061.i06">https://doi.org/10.18637/jss.v061.i06</a>.
-</div>
-<div id="ref-chen2016xgboost" class="csl-entry" role="listitem">
-Chen, Tianqi, and Carlos Guestrin. 2016. <span>“<span>XGBoost</span>: A
-Scalable Tree Boosting System.”</span> <em>Proceedings of the 22nd ACM
-SIGKDD International Conference on Knowledge Discovery and Data
-Mining</em>, 785–94. <a href="https://doi.org/10.1145/2939672.2939785">https://doi.org/10.1145/2939672.2939785</a>.
-</div>
-<div id="ref-cohen1960kappa" class="csl-entry" role="listitem">
-Cohen, Jacob. 1960. <span>“A Coefficient of Agreement for Nominal
-Scales.”</span> <em>Educational and Psychological Measurement</em> 20
-(1): 37–46.
-</div>
-<div id="ref-dunn1974" class="csl-entry" role="listitem">
-Dunn, J. C. 1974. <span>“Well-Separated Clusters and Optimal Fuzzy
-Partitions.”</span> <em>Journal of Cybernetics</em> 4 (1): 95–104.
+Cattell, Raymond B. 1966. <span>“The Scree Test for the Number of Factors.”</span> <em>Multivariate Behavioral Research</em> 1 (2): 245–76.
 </div>
 <div id="ref-eckart1936" class="csl-entry" role="listitem">
-Eckart, Carl, and Gale Young. 1936. <span>“The Approximation of One
-Matrix by Another of Lower Rank.”</span> <em>Psychometrika</em> 1 (3):
-211–18.
-</div>
-<div id="ref-fawcett2006roc" class="csl-entry" role="listitem">
-Fawcett, Tom. 2006. <span>“An Introduction to <span>ROC</span>
-Analysis.”</span> <em>Pattern Recognition Letters</em> 27 (8): 861–74.
-</div>
-<div id="ref-freund1997adaboost" class="csl-entry" role="listitem">
-Freund, Yoav, and Robert E. Schapire. 1997. <span>“A Decision-Theoretic
-Generalization of on-Line Learning and an Application to
-Boosting.”</span> <em>Journal of Computer and System Sciences</em> 55
-(1): 119–39.
-</div>
-<div id="ref-friedman2001greedy" class="csl-entry" role="listitem">
-Friedman, Jerome H. 2001. <span>“Greedy Function Approximation: A
-Gradient Boosting Machine.”</span> <em>The Annals of Statistics</em> 29
-(5): 1189–232.
-</div>
-<div id="ref-friedman2002stochastic" class="csl-entry" role="listitem">
-Friedman, Jerome H. 2002. <span>“Stochastic Gradient Boosting.”</span>
-<em>Computational Statistics &amp; Data Analysis</em> 38 (4): 367–78.
-</div>
-<div id="ref-friedman2000additive" class="csl-entry" role="listitem">
-Friedman, Jerome, Trevor Hastie, and Robert Tibshirani. 2000.
-<span>“Additive Logistic Regression: A Statistical View of
-Boosting.”</span> <em>The Annals of Statistics</em> 28 (2): 337–407.
-</div>
-<div id="ref-gorman2014" class="csl-entry" role="listitem">
-Gorman, Kristen B., Tony D. Williams, and William R. Fraser. 2014.
-<span>“Ecological Sexual Dimorphism and Environmental Variability Within
-a Community of <span>Antarctic</span> Penguins (Genus
-<em>Pygoscelis</em>).”</span> <em>PLoS ONE</em> 9 (3): e90081. <a href="https://doi.org/10.1371/journal.pone.0090081">https://doi.org/10.1371/journal.pone.0090081</a>.
-</div>
-<div id="ref-Gower1971" class="csl-entry" role="listitem">
-Gower, J. C. 1971. <span>“A General Coefficient of Similarity and Some
-of Its Properties.”</span> <em>Biometrics</em> 27 (4): 857–71.
-</div>
-<div id="ref-greenwell2020vip" class="csl-entry" role="listitem">
-Greenwell, Brandon M., and Bradley C. Boehmke. 2020. <span>“Variable
-Importance Plots—an Introduction to the <span class="nocase">vip</span>
-Package.”</span> <em>The R Journal</em> 12 (1): 343–66. <a href="https://doi.org/10.32614/RJ-2020-013">https://doi.org/10.32614/RJ-2020-013</a>.
-</div>
-<div id="ref-harrison1978hedonic" class="csl-entry" role="listitem">
-Harrison, David, and Daniel L. Rubinfeld. 1978. <span>“Hedonic Housing
-Prices and the Demand for Clean Air.”</span> <em>Journal of
-Environmental Economics and Management</em> 5 (1): 81–102.
-</div>
-<div id="ref-hartigan1979" class="csl-entry" role="listitem">
-Hartigan, John A., and Manchek A. Wong. 1979. <span>“A
-<span>K</span>-Means Clustering Algorithm.”</span> <em>Applied
-Statistics</em> 28: 100–108.
-</div>
-<div id="ref-hastie2009elements" class="csl-entry" role="listitem">
-Hastie, Trevor, Robert Tibshirani, and Jerome Friedman. 2009. <em>The
-Elements of Statistical Learning: Data Mining, Inference, and
-Prediction</em>. 2nd ed. Springer.
+Eckart, Carl, and Gale Young. 1936. <span>“The Approximation of One Matrix by Another of Lower Rank.”</span> <em>Psychometrika</em> 1 (3): 211–18.
 </div>
 <div id="ref-hendrickson1964" class="csl-entry" role="listitem">
-Hendrickson, Alan E., and Paul O. White. 1964. <span>“Promax: A Quick
-Method for Rotation to Oblique Simple Structure.”</span> <em>British
-Journal of Statistical Psychology</em> 17 (1): 65–70.
-</div>
-<div id="ref-hopkins1954" class="csl-entry" role="listitem">
-Hopkins, Brian, and John Gordon Skellam. 1954. <span>“A New Method for
-Determining the Type of Distribution of Plant Individuals.”</span>
-<em>Annals of Botany</em> 18 (2): 213–27.
-</div>
-<div id="ref-horst2020palmerpenguins" class="csl-entry" role="listitem">
-Horst, Allison Marie, Alison Presmanes Hill, and Kristen B. Gorman.
-2020. <em>Palmerpenguins: Palmer Archipelago (Antarctica) Penguin
-Data</em>. <a href="https://doi.org/10.5281/zenodo.3960218">https://doi.org/10.5281/zenodo.3960218</a>.
+Hendrickson, Alan E., and Paul O. White. 1964. <span>“Promax: A Quick Method for Rotation to Oblique Simple Structure.”</span> <em>British Journal of Statistical Psychology</em> 17 (1): 65–70.
 </div>
 <div id="ref-hotelling1933" class="csl-entry" role="listitem">
-Hotelling, Harold. 1933. <span>“Analysis of a Complex of Statistical
-Variables into Principal Components.”</span> <em>Journal of Educational
-Psychology</em> 24 (6): 417–41.
-</div>
-<div id="ref-hubert1985" class="csl-entry" role="listitem">
-Hubert, Lawrence, and Phipps Arabie. 1985. <span>“Comparing
-Partitions.”</span> <em>Journal of Classification</em> 2 (1): 193–218.
-</div>
-<div id="ref-james2021islr" class="csl-entry" role="listitem">
-James, Gareth, Daniela Witten, Trevor Hastie, and Robert Tibshirani.
-2021. <em>An Introduction to Statistical Learning: With Applications in
-<span>R</span></em>. 2nd ed. Springer. <a href="https://www.statlearning.com">https://www.statlearning.com</a>.
+Hotelling, Harold. 1933. <span>“Analysis of a Complex of Statistical Variables into Principal Components.”</span> <em>Journal of Educational Psychology</em> 24 (6): 417–41.
 </div>
 <div id="ref-jolliffe2002" class="csl-entry" role="listitem">
-Jolliffe, Ian T. 2002. <em>Principal Component Analysis</em>. 2nd ed.
-Springer.
+Jolliffe, Ian T. 2002. <em>Principal Component Analysis</em>. 2nd ed. Springer.
 </div>
 <div id="ref-kaiser1958" class="csl-entry" role="listitem">
-Kaiser, Henry F. 1958. <span>“The Varimax Criterion for Analytic
-Rotation in Factor Analysis.”</span> <em>Psychometrika</em> 23 (3):
-187–200.
+Kaiser, Henry F. 1958. <span>“The Varimax Criterion for Analytic Rotation in Factor Analysis.”</span> <em>Psychometrika</em> 23 (3): 187–200.
 </div>
 <div id="ref-kaiser1960" class="csl-entry" role="listitem">
-Kaiser, Henry F. 1960. <span>“The Application of Electronic Computers to
-Factor Analysis.”</span> <em>Educational and Psychological
-Measurement</em> 20 (1): 141–51.
+Kaiser, Henry F. 1960. <span>“The Application of Electronic Computers to Factor Analysis.”</span> <em>Educational and Psychological Measurement</em> 20 (1): 141–51.
 </div>
 <div id="ref-kaiser1970" class="csl-entry" role="listitem">
-Kaiser, Henry F. 1970. <span>“A Second Generation Little Jiffy.”</span>
-<em>Psychometrika</em> 35 (4): 401–15.
+Kaiser, Henry F. 1970. <span>“A Second Generation Little Jiffy.”</span> <em>Psychometrika</em> 35 (4): 401–15.
 </div>
 <div id="ref-kaiser1974" class="csl-entry" role="listitem">
-Kaiser, Henry F. 1974. <span>“An Index of Factorial Simplicity.”</span>
-<em>Psychometrika</em> 39 (1): 31–36.
-</div>
-<div id="ref-kassambara2017" class="csl-entry" role="listitem">
-Kassambara, Alboukadel. 2017. <em>Practical Guide to Cluster Analysis in
-<span>R</span>: Unsupervised Machine Learning</em>. STHDA.
-</div>
-<div id="ref-kaufman1990" class="csl-entry" role="listitem">
-Kaufman, Leonard, and Peter J. Rousseeuw. 1990. <em>Finding Groups in
-Data: An Introduction to Cluster Analysis</em>. Wiley.
-</div>
-<div id="ref-ke2017lightgbm" class="csl-entry" role="listitem">
-Ke, Guolin, Qi Meng, Thomas Finley, et al. 2017.
-<span>“<span>LightGBM</span>: A Highly Efficient Gradient Boosting
-Decision Tree.”</span> <em>Advances in Neural Information Processing
-Systems</em> 30: 3146–54.
-</div>
-<div id="ref-liaw2002randomforest" class="csl-entry" role="listitem">
-Liaw, Andy, and Matthew Wiener. 2002. <span>“Classification and
-Regression by <span class="nocase">randomForest</span>.”</span> <em>R
-News</em> 2 (3): 18–22.
-</div>
-<div id="ref-lloyd1982" class="csl-entry" role="listitem">
-Lloyd, Stuart P. 1982. <span>“Least Squares Quantization in
-<span>PCM</span>.”</span> <em>IEEE Transactions on Information
-Theory</em> 28 (2): 129–37.
-</div>
-<div id="ref-macqueen1967" class="csl-entry" role="listitem">
-MacQueen, J. 1967. <span>“Some Methods for Classification and Analysis
-of Multivariate Observations.”</span> In <em>Proceedings of the Fifth
-Berkeley Symposium on Mathematical Statistics and Probability</em>,
-edited by L. M. Le Cam and J. Neyman, vol. 1. University of California
-Press.
-</div>
-<div id="ref-malley2012probability" class="csl-entry" role="listitem">
-Malley, James D., Jochen Kruppa, Abhijit Dasgupta, Karen G. Malley, and
-Andreas Ziegler. 2012. <span>“Probability Machines: Consistent
-Probability Estimation Using Nonparametric Learning Machines.”</span>
-<em>Methods of Information in Medicine</em> 51 (1): 74–81. <a href="https://doi.org/10.3414/ME00-01-0052">https://doi.org/10.3414/ME00-01-0052</a>.
-</div>
-<div id="ref-meila2007" class="csl-entry" role="listitem">
-Meilă, Marina. 2007. <span>“Comparing Clusterings—an Information Based
-Distance.”</span> <em>Journal of Multivariate Analysis</em> 98 (5):
-873–95.
-</div>
-<div id="ref-Midway2022" class="csl-entry" role="listitem">
-Midway, Steve. 2022. <em>Data Analysis in r</em>. <a href="https://bookdown.org/steve_midway/DAR/">https://bookdown.org/steve_midway/DAR/</a>.
+Kaiser, Henry F. 1974. <span>“An Index of Factorial Simplicity.”</span> <em>Psychometrika</em> 39 (1): 31–36.
 </div>
 <div id="ref-pearson1901" class="csl-entry" role="listitem">
-Pearson, Karl. 1901. <span>“On Lines and Planes of Closest Fit to
-Systems of Points in Space.”</span> <em>The London, Edinburgh, and
-Dublin Philosophical Magazine and Journal of Science</em> 2 (11):
-559–72.
-</div>
-<div id="ref-Peng2012" class="csl-entry" role="listitem">
-Peng, Roger D. 2012. <em>Exploratory Data Analysis with
-<span>R</span></em>. <a href="https://bookdown.org/rdpeng/exdata/">https://bookdown.org/rdpeng/exdata/</a>.
-</div>
-<div id="ref-rousseeuw1987" class="csl-entry" role="listitem">
-Rousseeuw, Peter J. 1987. <span>“Silhouettes: A Graphical Aid to the
-Interpretation and Validation of Cluster Analysis.”</span> <em>Journal
-of Computational and Applied Mathematics</em> 20: 53–65.
-</div>
-<div id="ref-strobl2007bias" class="csl-entry" role="listitem">
-Strobl, Carolin, Anne-Laure Boulesteix, Achim Zeileis, and Torsten
-Hothorn. 2007. <span>“Bias in Random Forest Variable Importance
-Measures: Illustrations, Sources and a Solution.”</span> <em>BMC
-Bioinformatics</em> 8: 25. <a href="https://doi.org/10.1186/1471-2105-8-25">https://doi.org/10.1186/1471-2105-8-25</a>.
-</div>
-<div id="ref-theodoridis2008pattern" class="csl-entry" role="listitem">
-Theodoridis, Sergios, and Konstantinos Koutroumbas. 2008. <em>Pattern
-Recognition</em>. 4th ed. Academic Press.
+Pearson, Karl. 1901. <span>“On Lines and Planes of Closest Fit to Systems of Points in Space.”</span> <em>The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science</em> 2 (11): 559–72.
 </div>
 <div id="ref-thurstone1947" class="csl-entry" role="listitem">
-Thurstone, Louis L. 1947. <em>Multiple-Factor Analysis: A Development
-and Expansion of the Vectors of Mind</em>. University of Chicago Press.
-</div>
-<div id="ref-tibshirani2001gap" class="csl-entry" role="listitem">
-Tibshirani, Robert, Guenther Walther, and Trevor Hastie. 2001.
-<span>“Estimating the Number of Data Clusters via the Gap
-Statistic.”</span> <em>Journal of the Royal Statistical Society: Series
-B (Statistical Methodology)</em> 63 (2): 411–23.
-</div>
-<div id="ref-Tufte2006" class="csl-entry" role="listitem">
-Tufte, Edward. 2006. <em>Beautiful Evidence</em>. Graphics Press LLC.
-</div>
-<div id="ref-Tukey1977" class="csl-entry" role="listitem">
-Tukey, John Wilder. 1977. <em>Exploratory Data Analysis</em>.
-Addison-Wesley Publishing Company.
-</div>
-<div id="ref-Wickham2023" class="csl-entry" role="listitem">
-Wickham, Hadley, Mine Cetinkaya-Rundel, and Garrett Grolemund. 2023.
-<em>R for Data Science: Import, Tidy, Transform, Visualize, and Model
-Data</em>. 2nd ed. <a href="https://r4ds.hadley.nz/">https://r4ds.hadley.nz/</a>.
-</div>
-<div id="ref-Wickham2019" class="csl-entry" role="listitem">
-Wickham, Hadley, Danielle Navarro, and Thomas Lin Pederson. 2019.
-<em>Ggplot2: Elegant Graphics for Data Analysis</em>. 3rd ed. <a href="https://ggplot2-book.org/">https://ggplot2-book.org/</a>.
+Thurstone, Louis L. 1947. <em>Multiple-Factor Analysis: A Development and Expansion of the Vectors of Mind</em>. University of Chicago Press.
 </div>
 <div id="ref-wold1966" class="csl-entry" role="listitem">
-Wold, Herman. 1966. <span>“Estimation of Principal Components and
-Related Models by Iterative Least Squares.”</span> In <em>Multivariate
-Analysis</em>, edited by P. R. Krishnaiah. Academic Press.
-</div>
-<div id="ref-wright2022hopkins" class="csl-entry" role="listitem">
-Wright, Kevin. 2022. <span>“Will the Real <span>Hopkins</span> Statistic
-Please Stand Up?”</span> <em>The R Journal</em> 14 (3): 282–92.
-</div>
-<div id="ref-wright2017ranger" class="csl-entry" role="listitem">
-Wright, Marvin N., and Andreas Ziegler. 2017. <span>“<span class="nocase">ranger</span>: A Fast Implementation of Random Forests
-for High Dimensional Data in <span>C++</span> and
-<span>R</span>.”</span> <em>Journal of Statistical Software</em> 77 (1):
-1–17. <a href="https://doi.org/10.18637/jss.v077.i01">https://doi.org/10.18637/jss.v077.i01</a>.
+Wold, Herman. 1966. <span>“Estimation of Principal Components and Related Models by Iterative Least Squares.”</span> In <em>Multivariate Analysis</em>, edited by P. R. Krishnaiah. Academic Press.
 </div>
 </div>
-
-
 </section>
 
 </main> <!-- /main -->
@@ -5108,7 +4858,8 @@ for High Dimensional Data in <span>C++</span> and
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -5117,8 +4868,69 @@ for High Dimensional Data in <span>C++</span> and
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -5132,6 +4944,7 @@ for High Dimensional Data in <span>C++</span> and
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -5294,44 +5107,54 @@ for High Dimensional Data in <span>C++</span> and
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -5430,7 +5253,10 @@ for High Dimensional Data in <span>C++</span> and
     }
   });
   </script>
-<nav class="page-navigation">
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
       <a href="../chapters/missing_values.html" class="pagination-link" aria-label="Missing Values">
         <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Missing Values</span></span>

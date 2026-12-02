@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -90,18 +90,19 @@ div.csl-indent {
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../chapters/Decision_trees.html" rel="next">
+<link href="../chapters/decision_trees.html" rel="next">
 <link href="../chapters/pca.html" rel="prev">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-7b41b65cdd4b030162f185184962183e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-fd437c11ef914449285a5c26e0daa494.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -1716,17 +1717,17 @@ window.Quarto = {
 <link rel="stylesheet" href="../libs/style.css">
 </head>
 
-<body class="nav-sidebar floating quarto-light">
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-  <nav class="quarto-secondary-nav">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
     <div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/pca.html">Dimension Reduction</a></li><li class="breadcrumb-item"><a href="../chapters/clustering.html"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Clustering</span></a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/pca.html">Unsupervised Learning</a></li><li class="breadcrumb-item"><a href="../chapters/clustering.html"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Clustering</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
         <i class="bi bi-search"></i>
@@ -1737,7 +1738,7 @@ window.Quarto = {
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
       <a href="../">Statistics and Information Systems</a> 
@@ -1758,13 +1759,10 @@ window.Quarto = {
 </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
- <span class="menu-text">Explanatory Data Analysis</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Explanatory Data Analysis</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/chapter4_EDA.html" class="sidebar-item-text sidebar-link">
@@ -1811,13 +1809,10 @@ window.Quarto = {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
- <span class="menu-text">Dimension Reduction</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Unsupervised Learning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/pca.html" class="sidebar-item-text sidebar-link">
@@ -1834,34 +1829,34 @@ window.Quarto = {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
- <span class="menu-text">Classification</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Supervised Learning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../chapters/Decision_trees.html" class="sidebar-item-text sidebar-link">
+  <a href="../chapters/decision_trees.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Decision Trees</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/logistic_regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Logistic Regression</span></span></a>
   </div>
 </li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
- <span class="menu-text">Data</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Data</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/chapter1_data_ethics.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Data Ethics</span></span></a>
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Data Ethics</span></span></a>
   </div>
 </li>
       </ul>
@@ -1872,7 +1867,7 @@ window.Quarto = {
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
@@ -1959,12 +1954,12 @@ window.Quarto = {
   <li><a href="#summary-k-means-vs-pam-on-the-penguins" id="toc-summary-k-means-vs-pam-on-the-penguins" class="nav-link" data-scroll-target="#summary-k-means-vs-pam-on-the-penguins"><span class="header-section-number">10.5.6.5</span> Summary: <span class="math inline">\(K\)</span>-means vs PAM on the Penguins</a></li>
   </ul></li>
   </ul></li>
-  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references"><span class="header-section-number">10.6</span> References</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 </nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
+<main class="content" id="quarto-document-content" tabindex="-1">
 <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.47.0/min/vs/loader.js"></script>
 <script type="module" id="qwebr-monaco-editor-init">
 
@@ -2250,7 +2245,7 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
 }
 </script>
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/pca.html">Dimension Reduction</a></li><li class="breadcrumb-item"><a href="../chapters/clustering.html"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Clustering</span></a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/pca.html">Unsupervised Learning</a></li><li class="breadcrumb-item"><a href="../chapters/clustering.html"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Clustering</span></a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Clustering</span></h1>
 </div>
@@ -2647,7 +2642,7 @@ Instead, we use measures that handle <strong>qualitative comparisons</strong> di
 </section>
 <section id="gower-distance" class="level4" data-number="10.2.3.2">
 <h4 data-number="10.2.3.2" class="anchored" data-anchor-id="gower-distance"><span class="header-section-number">10.2.3.2</span> <strong>Gower Distance</strong></h4>
-<p>The <strong>Gower distance</strong> <span class="citation" data-cites="Gower1971">(<a href="pca.html#ref-Gower1971" role="doc-biblioref">Gower 1971</a>)</span> allows comparing <strong>mixed-type data</strong> (numerical, categorical, binomial).</p>
+<p>The <strong>Gower distance</strong> <span class="citation" data-cites="Gower1971">(<a href="#ref-Gower1971" role="doc-biblioref">Gower 1971</a>)</span> allows comparing <strong>mixed-type data</strong> (numerical, categorical, binomial).</p>
 <p>For two observations <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span>, and each variable <span class="math inline">\(k\)</span>, Gower’s method computes a partial <em>similarity score</em> <span class="math inline">\(s_{ijk}\)</span> as follows:</p>
 <ul>
 <li><p><strong>Numeric variables (continuous or discrete)</strong>: <span class="math display">\[
@@ -2938,7 +2933,7 @@ Important
 <p>Neither tells us which algorithm to use or how many clusters there are — those questions are taken up in <a href="#sec-cluster-validation" class="quarto-xref"><span>Section 10.5</span></a>. They tell us whether clustering is likely to find real structure at all.</p>
 <section id="sec-penguins-data" class="level3" data-number="10.3.1">
 <h3 data-number="10.3.1" class="anchored" data-anchor-id="sec-penguins-data"><span class="header-section-number">10.3.1</span> The Data: Palmer Penguins</h3>
-<p>From here on, the running example of the chapter is the <em>Palmer penguins</em> data <span class="citation" data-cites="horst2020palmerpenguins">(<a href="pca.html#ref-horst2020palmerpenguins" role="doc-biblioref">Horst et al. 2020</a>)</span>, from the package <strong>palmerpenguins</strong> (released under the CC0 licence). They contain measurements of <span class="math inline">\(344\)</span> adult penguins of three species — <em>Adelie</em>, <em>Chinstrap</em> and <em>Gentoo</em> — collected by Dr.&nbsp;Kristen Gorman at Palmer Station, Antarctica <span class="citation" data-cites="gorman2014">(<a href="pca.html#ref-gorman2014" role="doc-biblioref">Gorman et al. 2014</a>)</span>:</p>
+<p>From here on, the running example of the chapter is the <em>Palmer penguins</em> data <span class="citation" data-cites="horst2020palmerpenguins">(<a href="#ref-horst2020palmerpenguins" role="doc-biblioref">Horst et al. 2020</a>)</span>, from the package <strong>palmerpenguins</strong> (released under the CC0 licence). They contain measurements of <span class="math inline">\(344\)</span> adult penguins of three species — <em>Adelie</em>, <em>Chinstrap</em> and <em>Gentoo</em> — collected by Dr.&nbsp;Kristen Gorman at Palmer Station, Antarctica <span class="citation" data-cites="gorman2014">(<a href="#ref-gorman2014" role="doc-biblioref">Gorman et al. 2014</a>)</span>:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 27%">
@@ -3037,7 +3032,7 @@ Note
 </section>
 <section id="the-hopkins-statistic" class="level3" data-number="10.3.3">
 <h3 data-number="10.3.3" class="anchored" data-anchor-id="the-hopkins-statistic"><span class="header-section-number">10.3.3</span> The Hopkins Statistic</h3>
-<p>The <em>Hopkins statistic</em> <span class="citation" data-cites="hopkins1954">(<a href="pca.html#ref-hopkins1954" role="doc-biblioref">Hopkins and Skellam 1954</a>)</span> tests the spatial randomness of the data. It compares how close the real observations are to each other with how close random points are to the real observations.</p>
+<p>The <em>Hopkins statistic</em> <span class="citation" data-cites="hopkins1954">(<a href="#ref-hopkins1954" role="doc-biblioref">Hopkins and Skellam 1954</a>)</span> tests the spatial randomness of the data. It compares how close the real observations are to each other with how close random points are to the real observations.</p>
 <p>Let <span class="math inline">\(D\)</span> be a data set with <span class="math inline">\(n\)</span> observations and <span class="math inline">\(d\)</span> variables. The Hopkins statistic is calculated as follows:</p>
 <ol type="1">
 <li>Sample <span class="math inline">\(m\)</span> observations <span class="math inline">\(p_1, \ldots, p_m\)</span> from <span class="math inline">\(D\)</span> without replacement (typically <span class="math inline">\(m \approx n/10\)</span>). For each <span class="math inline">\(p_i\)</span>, find its nearest neighbor among the <em>other</em> observations of <span class="math inline">\(D\)</span>, and denote the distance by <span class="math inline">\(x_i\)</span>.</li>
@@ -3046,7 +3041,7 @@ Note
 H = \frac{\sum_{i=1}^m y_i^{\,d}}{\sum_{i=1}^m x_i^{\,d} + \sum_{i=1}^m y_i^{\,d}}
 \]</span></li>
 </ol>
-<p>Raising the distances to the power <span class="math inline">\(d\)</span> turns them into something proportional to the volume of a <span class="math inline">\(d\)</span>-dimensional ball. With that correction, <span class="math inline">\(H\)</span> follows a <span class="math inline">\(\text{Beta}(m, m)\)</span> distribution when the data are uniform <span class="citation" data-cites="wright2022hopkins">(<a href="pca.html#ref-wright2022hopkins" role="doc-biblioref">Wright 2022</a>)</span>. The hypotheses are:</p>
+<p>Raising the distances to the power <span class="math inline">\(d\)</span> turns them into something proportional to the volume of a <span class="math inline">\(d\)</span>-dimensional ball. With that correction, <span class="math inline">\(H\)</span> follows a <span class="math inline">\(\text{Beta}(m, m)\)</span> distribution when the data are uniform <span class="citation" data-cites="wright2022hopkins">(<a href="#ref-wright2022hopkins" role="doc-biblioref">Wright 2022</a>)</span>. The hypotheses are:</p>
 <ul>
 <li><strong>null hypothesis</strong>: the data set <span class="math inline">\(D\)</span> is uniformly distributed (no meaningful clusters);</li>
 <li><strong>alternative hypothesis</strong>: the data set <span class="math inline">\(D\)</span> is not uniformly distributed (it contains structure).</li>
@@ -3067,7 +3062,7 @@ Warning
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Older software does not always follow this definition. The <strong>clustertend</strong> package and early versions of <strong>factoextra</strong> reported <span class="math inline">\(1 - H\)</span>, so that values near <span class="math inline">\(0\)</span> indicated clustering. <strong>factoextra</strong> up to version 1.0.7 reports <span class="math inline">\(H\)</span>, but does not raise the distances to the power <span class="math inline">\(d\)</span>: its values are less extreme and do not follow the <span class="math inline">\(\text{Beta}(m, m)\)</span> null distribution (for the penguins below, <span class="math inline">\(0.80\)</span> instead of <span class="math inline">\(0.995\)</span>). Always check which convention a function uses before comparing results across sources <span class="citation" data-cites="wright2022hopkins">(<a href="pca.html#ref-wright2022hopkins" role="doc-biblioref">Wright 2022</a>)</span>.</p>
+<p>Older software does not always follow this definition. The <strong>clustertend</strong> package and early versions of <strong>factoextra</strong> reported <span class="math inline">\(1 - H\)</span>, so that values near <span class="math inline">\(0\)</span> indicated clustering. <strong>factoextra</strong> up to version 1.0.7 reports <span class="math inline">\(H\)</span>, but does not raise the distances to the power <span class="math inline">\(d\)</span>: its values are less extreme and do not follow the <span class="math inline">\(\text{Beta}(m, m)\)</span> null distribution (for the penguins below, <span class="math inline">\(0.80\)</span> instead of <span class="math inline">\(0.995\)</span>). Always check which convention a function uses before comparing results across sources <span class="citation" data-cites="wright2022hopkins">(<a href="#ref-wright2022hopkins" role="doc-biblioref">Wright 2022</a>)</span>.</p>
 </div>
 </div>
 <p>The function <code>hopkins::hopkins()</code> computes the statistic and <code>hopkins::hopkins.pval()</code> its (two-sided) <span class="math inline">\(p\)</span>-value under the <span class="math inline">\(\text{Beta}(m, m)\)</span> null. The simplified format is</p>
@@ -3114,7 +3109,7 @@ Tip
 </section>
 <section id="visual-assessment-of-cluster-tendency-vat" class="level3" data-number="10.3.4">
 <h3 data-number="10.3.4" class="anchored" data-anchor-id="visual-assessment-of-cluster-tendency-vat"><span class="header-section-number">10.3.4</span> Visual Assessment of Cluster Tendency (VAT)</h3>
-<p>The VAT algorithm <span class="citation" data-cites="Bezdek2002">(<a href="pca.html#ref-Bezdek2002" role="doc-biblioref">Bezdek and Hathaway 2002</a>)</span> works as follows:</p>
+<p>The VAT algorithm <span class="citation" data-cites="Bezdek2002">(<a href="#ref-Bezdek2002" role="doc-biblioref">Bezdek and Hathaway 2002</a>)</span> works as follows:</p>
 <ol type="1">
 <li>Compute the dissimilarity matrix (DM) between the observations, using the Euclidean distance.</li>
 <li>Reorder the DM so that similar objects are close to one another. This creates an ordered dissimilarity matrix (ODM).</li>
@@ -3145,8 +3140,8 @@ Tip
 <p><em>Partitioning clustering</em> methods classify the observations of a dataset into multiple groups based on their similarity. The algorithms require the analyst to specify the number of clusters to be generated.</p>
 <p>The commonly used partitioning methods include:</p>
 <ul>
-<li><span class="math inline">\(K\)</span>-means clustering <span class="citation" data-cites="macqueen1967">(<a href="pca.html#ref-macqueen1967" role="doc-biblioref">MacQueen 1967</a>)</span>, in which each cluster is represented by the center (mean) of the data points belonging to the cluster. The <span class="math inline">\(K\)</span>-means method is sensitive to anomalous data points and outliers.</li>
-<li><span class="math inline">\(K\)</span>-medoids clustering or PAM (Partitioning Around Medoids) <span class="citation" data-cites="kaufman1990">(<a href="pca.html#ref-kaufman1990" role="doc-biblioref">Kaufman and Rousseeuw 1990</a>)</span>, in which each cluster is represented by one of the objects in the cluster. PAM is less sensitive to outliers than <span class="math inline">\(K\)</span>-means.</li>
+<li><span class="math inline">\(K\)</span>-means clustering <span class="citation" data-cites="macqueen1967">(<a href="#ref-macqueen1967" role="doc-biblioref">MacQueen 1967</a>)</span>, in which each cluster is represented by the center (mean) of the data points belonging to the cluster. The <span class="math inline">\(K\)</span>-means method is sensitive to anomalous data points and outliers.</li>
+<li><span class="math inline">\(K\)</span>-medoids clustering or PAM (Partitioning Around Medoids) <span class="citation" data-cites="kaufman1990">(<a href="#ref-kaufman1990" role="doc-biblioref">Kaufman and Rousseeuw 1990</a>)</span>, in which each cluster is represented by one of the objects in the cluster. PAM is less sensitive to outliers than <span class="math inline">\(K\)</span>-means.</li>
 <li>CLARA (Clustering Large Applications) algorithm, which is an extension to PAM adapted for large data sets.</li>
 </ul>
 <section id="k-means-clustering" class="level3" data-number="10.4.1">
@@ -3181,7 +3176,7 @@ c_i = \arg\min_k \|\mathbf{x}_i - \boldsymbol{\mu}_k\|^2
 \]</span></li>
 <li>Repeat steps 3–4 until the assignments stop changing (convergence) or the maximum number of iterations is reached.</li>
 </ol>
-<p>These steps are <em>Lloyd’s algorithm</em> <span class="citation" data-cites="lloyd1982">(<a href="pca.html#ref-lloyd1982" role="doc-biblioref">Lloyd 1982</a>)</span>, the simplest way to minimize tot.withinss. R’s <code>kmeans()</code> uses by default the <em>Hartigan–Wong algorithm</em> <span class="citation" data-cites="hartigan1979">(<a href="pca.html#ref-hartigan1979" role="doc-biblioref">Hartigan and Wong 1979</a>)</span>, which minimizes the same criterion but also moves single points between clusters whenever that lowers it, and usually reaches a better solution. <code>kmeans(algorithm = "Lloyd")</code> runs the version above.</p>
+<p>These steps are <em>Lloyd’s algorithm</em> <span class="citation" data-cites="lloyd1982">(<a href="#ref-lloyd1982" role="doc-biblioref">Lloyd 1982</a>)</span>, the simplest way to minimize tot.withinss. R’s <code>kmeans()</code> uses by default the <em>Hartigan–Wong algorithm</em> <span class="citation" data-cites="hartigan1979">(<a href="#ref-hartigan1979" role="doc-biblioref">Hartigan and Wong 1979</a>)</span>, which minimizes the same criterion but also moves single points between clusters whenever that lowers it, and usually reaches a better solution. <code>kmeans(algorithm = "Lloyd")</code> runs the version above.</p>
 <p>For better understanding, see this <a href="https://blog.dailydoseofds.com/p/an-animated-guide-to-kmeans">video</a></p>
 <!-- The animation is generated by figs/clustering/kmeans_animation.R -->
 <div id="fig-kmeans-lloyd" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Animation of the k-means algorithm on three groups of points: three randomly chosen centroids alternate between assigning points to the nearest centroid and moving to the mean of their points, until the three groups are found.">
@@ -3613,7 +3608,7 @@ Tip
 m_k = \arg\min_{\mathbf{x}_i \in C_k} \sum_{\mathbf{x}_j \in C_k} d(\mathbf{x}_i,\mathbf{x}_j)
 \]</span> where <span class="math inline">\(C_k\)</span> is the set of points assigned to cluster <span class="math inline">\(k\)</span>, and <span class="math inline">\(d(\mathbf{x}_i,\mathbf{x}_j)\)</span> is a chosen distance or dissimilarity measure (e.g., Euclidean, Manhattan, etc.)</p>
 <p><span class="math inline">\(K\)</span>-medoids is a robust alternative to <span class="math inline">\(K\)</span>-means clustering. Like <span class="math inline">\(K\)</span>-means, it requires the user to specify the number of clusters to be generated. A useful approach to determine the optimal number of clusters is the <em>silhouette</em> method (<a href="#sec-choosing-k" class="quarto-xref"><span>Section 10.5.2</span></a>).</p>
-<p>The most common <span class="math inline">\(K\)</span>-medoids clustering method is the PAM (Partitioning Around Medoids) algorithm <span class="citation" data-cites="kaufman1990">(<a href="pca.html#ref-kaufman1990" role="doc-biblioref">Kaufman and Rousseeuw 1990</a>)</span>.</p>
+<p>The most common <span class="math inline">\(K\)</span>-medoids clustering method is the PAM (Partitioning Around Medoids) algorithm <span class="citation" data-cites="kaufman1990">(<a href="#ref-kaufman1990" role="doc-biblioref">Kaufman and Rousseeuw 1990</a>)</span>.</p>
 <section id="pam-algorithm" class="level4" data-number="10.4.2.1">
 <h4 data-number="10.4.2.1" class="anchored" data-anchor-id="pam-algorithm"><span class="header-section-number">10.4.2.1</span> PAM Algorithm</h4>
 <p>The PAM algorithm is based on the search for <span class="math inline">\(K\)</span> representative objects or medoids among the observations of the data set. After finding a set of <span class="math inline">\(K\)</span> medoids, clusters are constructed by assigning each observation to the nearest medoid. Next, each selected medoid <span class="math inline">\(m\)</span> and each non-medoid data point are swapped and the objective function is computed. The objective function corresponds to the sum of the dissimilarities of all objects to their nearest medoid. The <em>SWAP</em> step attempts to improve the quality of the clustering by exchanging selected objects (medoids) and non-selected objects. If the objective function can be reduced by interchanging a selected object with an unselected object, then the swap is carried out. This is continued until the objective function can no longer be decreased. The goal is to find <span class="math inline">\(k\)</span> representative objects which minimize the sum of the dissimilarities of the observations to their closest representative object.</p>
@@ -4269,8 +4264,8 @@ $updated_assignments
 <li>decide how many clusters there are;</li>
 <li>run the clustering method and evaluate the goodness of its result.</li>
 </ol>
-<p>This section covers stages 2 and 3. Much of its structure follows <span class="citation" data-cites="kassambara2017">Kassambara (<a href="pca.html#ref-kassambara2017" role="doc-biblioref">2017</a>)</span>.</p>
-<p>Based on <span class="citation" data-cites="theodoridis2008pattern">Theodoridis and Koutroumbas (<a href="pca.html#ref-theodoridis2008pattern" role="doc-biblioref">2008</a>)</span>, <span class="citation" data-cites="brock2008clvalid">Brock et al. (<a href="pca.html#ref-brock2008clvalid" role="doc-biblioref">2008</a>)</span> and <span class="citation" data-cites="charrad2014nbclust">Charrad et al. (<a href="pca.html#ref-charrad2014nbclust" role="doc-biblioref">2014</a>)</span>, clustering validation statistics can be categorized into <span class="math inline">\(3\)</span> classes:</p>
+<p>This section covers stages 2 and 3. Much of its structure follows <span class="citation" data-cites="kassambara2017">Kassambara (<a href="#ref-kassambara2017" role="doc-biblioref">2017</a>)</span>.</p>
+<p>Based on <span class="citation" data-cites="theodoridis2008pattern">Theodoridis and Koutroumbas (<a href="#ref-theodoridis2008pattern" role="doc-biblioref">2008</a>)</span>, <span class="citation" data-cites="brock2008clvalid">Brock et al. (<a href="#ref-brock2008clvalid" role="doc-biblioref">2008</a>)</span> and <span class="citation" data-cites="charrad2014nbclust">Charrad et al. (<a href="#ref-charrad2014nbclust" role="doc-biblioref">2014</a>)</span>, clustering validation statistics can be categorized into <span class="math inline">\(3\)</span> classes:</p>
 <ol type="1">
 <li><strong>Internal cluster validation</strong>, which uses the internal information of the clustering process to evaluate the goodness of a clustering structure without reference to external information. It can also be used for estimating the number of clusters and the appropriate clustering algorithm without any external data.</li>
 <li><strong>External cluster validation</strong>, which consists of comparing the results of a cluster analysis to an externally known result, such as externally provided class labels. It measures the extent to which cluster labels match externally supplied class labels. Since we know the “true” cluster number in advance, this approach is mainly used for selecting the right clustering algorithm for a specific data set.</li>
@@ -4338,7 +4333,7 @@ $updated_assignments
 </section>
 <section id="silhouette-coefficient" class="level4" data-number="10.5.1.2">
 <h4 data-number="10.5.1.2" class="anchored" data-anchor-id="silhouette-coefficient"><span class="header-section-number">10.5.1.2</span> Silhouette Coefficient</h4>
-<p>The <em>silhouette</em> measures how well each observation fits its own cluster compared with the nearest other cluster <span class="citation" data-cites="rousseeuw1987 kaufman1990">(<a href="pca.html#ref-rousseeuw1987" role="doc-biblioref">Rousseeuw 1987</a>; <a href="pca.html#ref-kaufman1990" role="doc-biblioref">Kaufman and Rousseeuw 1990</a>)</span>. It combines <em>cohesion</em> and <em>separation</em>, and works with any dissimilarity. For each observation <span class="math inline">\(\mathbf{x}_i\)</span>:</p>
+<p>The <em>silhouette</em> measures how well each observation fits its own cluster compared with the nearest other cluster <span class="citation" data-cites="rousseeuw1987 kaufman1990">(<a href="#ref-rousseeuw1987" role="doc-biblioref">Rousseeuw 1987</a>; <a href="#ref-kaufman1990" role="doc-biblioref">Kaufman and Rousseeuw 1990</a>)</span>. It combines <em>cohesion</em> and <em>separation</em>, and works with any dissimilarity. For each observation <span class="math inline">\(\mathbf{x}_i\)</span>:</p>
 <ol type="1">
 <li>Calculate the average dissimilarity <span class="math inline">\(a_i\)</span> between <span class="math inline">\(\mathbf{x}_i\)</span> and all other points of the cluster to which <span class="math inline">\(\mathbf{x}_i\)</span> belongs.</li>
 <li>For every other cluster <span class="math inline">\(C\)</span>, calculate the average dissimilarity <span class="math inline">\(d(\mathbf{x}_i, C)\)</span> of <span class="math inline">\(\mathbf{x}_i\)</span> to all observations of <span class="math inline">\(C\)</span>. The smallest of these, <span class="math inline">\(b_i = \min_C d(\mathbf{x}_i, C)\)</span>, is the dissimilarity between <span class="math inline">\(\mathbf{x}_i\)</span> and its <em>neighbor</em> cluster, i.e., the nearest one to which it does not belong.</li>
@@ -4352,7 +4347,7 @@ S_i = \frac{b_i - a_i}{\max(a_i, b_i)}
 <li><span class="math inline">\(S_i\)</span> around <span class="math inline">\(0\)</span>: the observation lies between two clusters;</li>
 <li><span class="math inline">\(S_i\)</span> negative: the observation is closer, on average, to the neighbor cluster; it is probably in the wrong cluster.</li>
 </ul>
-<p>The <em>average silhouette width</em> over all observations summarizes the whole partition. <span class="citation" data-cites="kaufman1990">Kaufman and Rousseeuw (<a href="pca.html#ref-kaufman1990" role="doc-biblioref">1990</a>)</span> propose the following reading:</p>
+<p>The <em>average silhouette width</em> over all observations summarizes the whole partition. <span class="citation" data-cites="kaufman1990">Kaufman and Rousseeuw (<a href="#ref-kaufman1990" role="doc-biblioref">1990</a>)</span> propose the following reading:</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -4407,7 +4402,7 @@ S_i = \frac{b_i - a_i}{\max(a_i, b_i)}
 </section>
 <section id="dunn-index" class="level4" data-number="10.5.1.3">
 <h4 data-number="10.5.1.3" class="anchored" data-anchor-id="dunn-index"><span class="header-section-number">10.5.1.3</span> Dunn Index</h4>
-<p>The <em>Dunn index</em> <span class="citation" data-cites="dunn1974">(<a href="pca.html#ref-dunn1974" role="doc-biblioref">Dunn 1974</a>)</span> compares the closest pair of points in different clusters with the widest cluster:</p>
+<p>The <em>Dunn index</em> <span class="citation" data-cites="dunn1974">(<a href="#ref-dunn1974" role="doc-biblioref">Dunn 1974</a>)</span> compares the closest pair of points in different clusters with the widest cluster:</p>
 <ol type="1">
 <li>For each pair of clusters, compute the distances between the observations of one and the observations of the other, and take the minimum. The smallest of these values over all pairs is the inter-cluster separation (<em>min.separation</em>).</li>
 <li>For each cluster, compute the distances between its observations, and take the maximum (the <em>diameter</em> of the cluster). The largest diameter is the intra-cluster compactness (<em>max.diameter</em>).</li>
@@ -4454,7 +4449,7 @@ Important
 </section>
 <section id="connectivity" class="level4" data-number="10.5.1.4">
 <h4 data-number="10.5.1.4" class="anchored" data-anchor-id="connectivity"><span class="header-section-number">10.5.1.4</span> Connectivity</h4>
-<p><em>Connectivity</em> <span class="citation" data-cites="brock2008clvalid">(<a href="pca.html#ref-brock2008clvalid" role="doc-biblioref">Brock et al. 2008</a>)</span> measures whether nearby points are clustered together. For each observation, look at its <span class="math inline">\(L\)</span> nearest neighbors (by default <span class="math inline">\(L = 10\)</span>). Each neighbor that is in a <em>different</em> cluster adds a penalty, which is larger for closer neighbors (<span class="math inline">\(1\)</span> for the nearest, <span class="math inline">\(1/2\)</span> for the second, …, <span class="math inline">\(1/L\)</span> for the <span class="math inline">\(L\)</span>-th). Connectivity is the sum of all penalties. It lies between <span class="math inline">\(0\)</span> and <span class="math inline">\(\infty\)</span> and should be minimized; a value of <span class="math inline">\(0\)</span> means that no observation has any of its <span class="math inline">\(L\)</span> nearest neighbors in another cluster.</p>
+<p><em>Connectivity</em> <span class="citation" data-cites="brock2008clvalid">(<a href="#ref-brock2008clvalid" role="doc-biblioref">Brock et al. 2008</a>)</span> measures whether nearby points are clustered together. For each observation, look at its <span class="math inline">\(L\)</span> nearest neighbors (by default <span class="math inline">\(L = 10\)</span>). Each neighbor that is in a <em>different</em> cluster adds a penalty, which is larger for closer neighbors (<span class="math inline">\(1\)</span> for the nearest, <span class="math inline">\(1/2\)</span> for the second, …, <span class="math inline">\(1/L\)</span> for the <span class="math inline">\(L\)</span>-th). Connectivity is the sum of all penalties. It lies between <span class="math inline">\(0\)</span> and <span class="math inline">\(\infty\)</span> and should be minimized; a value of <span class="math inline">\(0\)</span> means that no observation has any of its <span class="math inline">\(L\)</span> nearest neighbors in another cluster.</p>
 <div class="callout callout-style-simple callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -4483,8 +4478,8 @@ Important
 <h4 data-number="10.5.1.5" class="anchored" data-anchor-id="external-measures-the-corrected-rand-index-and-vi"><span class="header-section-number">10.5.1.5</span> External Measures: the Corrected Rand Index and VI</h4>
 <p>External measures compare the identified clusters (e.g.&nbsp;by <span class="math inline">\(K\)</span>-means, PAM, etc.) with an external reference partition, such as known class labels.</p>
 <ul>
-<li>The <em>corrected (adjusted) Rand index</em> <span class="citation" data-cites="hubert1985">(<a href="pca.html#ref-hubert1985" role="doc-biblioref">Hubert and Arabie 1985</a>)</span> counts the pairs of observations on which the two partitions agree (both put the pair together, or both separate it), corrected for the agreement expected by chance. It equals <span class="math inline">\(1\)</span> for perfect agreement, and is close to <span class="math inline">\(0\)</span> (possibly slightly negative) when the agreement is no better than chance.</li>
-<li><em>Meilă’s variation of information (VI)</em> <span class="citation" data-cites="meila2007">(<a href="pca.html#ref-meila2007" role="doc-biblioref">Meilă 2007</a>)</span> is a distance between partitions, based on information theory: <span class="math inline">\(0\)</span> for identical partitions, larger for more disagreement.</li>
+<li>The <em>corrected (adjusted) Rand index</em> <span class="citation" data-cites="hubert1985">(<a href="#ref-hubert1985" role="doc-biblioref">Hubert and Arabie 1985</a>)</span> counts the pairs of observations on which the two partitions agree (both put the pair together, or both separate it), corrected for the agreement expected by chance. It equals <span class="math inline">\(1\)</span> for perfect agreement, and is close to <span class="math inline">\(0\)</span> (possibly slightly negative) when the agreement is no better than chance.</li>
+<li><em>Meilă’s variation of information (VI)</em> <span class="citation" data-cites="meila2007">(<a href="#ref-meila2007" role="doc-biblioref">Meilă 2007</a>)</span> is a distance between partitions, based on information theory: <span class="math inline">\(0\)</span> for identical partitions, larger for more disagreement.</li>
 </ul>
 <p>External validation needs labels that are usually not available — if they were, we would use classification rather than clustering. It is mainly used to select a suitable clustering algorithm on data where the answer is known, as with the penguin species.</p>
 <div class="callout callout-style-simple callout-tip callout-titled">
@@ -4656,7 +4651,7 @@ Tip
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Note that the <em>elbow method</em> is sometimes ambiguous. An alternative is the average silhouette method <span class="citation" data-cites="kaufman1990">(<a href="pca.html#ref-kaufman1990" role="doc-biblioref">Kaufman and Rousseeuw 1990</a>)</span>, which can also be used with any clustering approach.</p>
+<p>Note that the <em>elbow method</em> is sometimes ambiguous. An alternative is the average silhouette method <span class="citation" data-cites="kaufman1990">(<a href="#ref-kaufman1990" role="doc-biblioref">Kaufman and Rousseeuw 1990</a>)</span>, which can also be used with any clustering approach.</p>
 </div>
 </div>
 <div class="callout callout-style-simple callout-tip callout-titled">
@@ -4687,7 +4682,7 @@ Tip
 <section id="average-silhouette-method" class="level4" data-number="10.5.2.2">
 <h4 data-number="10.5.2.2" class="anchored" data-anchor-id="average-silhouette-method"><span class="header-section-number">10.5.2.2</span> Average silhouette method</h4>
 <p>The average silhouette approach measures the quality of a clustering. That is, it determines how well each observation lies within its cluster. A high average silhouette width indicates a good clustering.</p>
-<p>The average silhouette method computes the average silhouette of observations for different values of <span class="math inline">\(k\)</span>. The optimal number of clusters <span class="math inline">\(k\)</span> is the one that maximizes the average silhouette over a range of possible values for <span class="math inline">\(k\)</span> <span class="citation" data-cites="kaufman1990">(<a href="pca.html#ref-kaufman1990" role="doc-biblioref">Kaufman and Rousseeuw 1990</a>)</span>.</p>
+<p>The average silhouette method computes the average silhouette of observations for different values of <span class="math inline">\(k\)</span>. The optimal number of clusters <span class="math inline">\(k\)</span> is the one that maximizes the average silhouette over a range of possible values for <span class="math inline">\(k\)</span> <span class="citation" data-cites="kaufman1990">(<a href="#ref-kaufman1990" role="doc-biblioref">Kaufman and Rousseeuw 1990</a>)</span>.</p>
 <p>The average silhouette method is similar to the <em>elbow</em> method and can be computed as follows:</p>
 <ol type="1">
 <li>Run the clustering algorithm (e.g.&nbsp;<span class="math inline">\(k\)</span>-means clustering) for different values of <span class="math inline">\(k\)</span>. For instance, by varying <span class="math inline">\(k\)</span> from <span class="math inline">\(2\)</span> to <span class="math inline">\(10\)</span> clusters (the silhouette is not defined for <span class="math inline">\(k = 1\)</span>).</li>
@@ -4721,7 +4716,7 @@ Tip
 </section>
 <section id="gap-statistic-method" class="level4" data-number="10.5.2.3">
 <h4 data-number="10.5.2.3" class="anchored" data-anchor-id="gap-statistic-method"><span class="header-section-number">10.5.2.3</span> Gap statistic method</h4>
-<p>The <em>gap statistic</em> <span class="citation" data-cites="tibshirani2001gap">(<a href="pca.html#ref-tibshirani2001gap" role="doc-biblioref">Tibshirani et al. 2001</a>)</span> can be applied to any clustering method.</p>
+<p>The <em>gap statistic</em> <span class="citation" data-cites="tibshirani2001gap">(<a href="#ref-tibshirani2001gap" role="doc-biblioref">Tibshirani et al. 2001</a>)</span> can be applied to any clustering method.</p>
 <p>The elbow and average silhouette methods only measure a global characteristic of each partition, and leave the decision to a heuristic: a visual bend, or a maximum. The gap statistic formalizes this decision as a statistical procedure, by comparing the data with reference data that have no clusters.</p>
 <p>The <em>gap statistic</em> compares the total within-cluster variation for different values of <span class="math inline">\(k\)</span> with its expected value under a null reference distribution of the data (no clusters). A large gap means that the clustering structure is far away from a random uniform distribution of points.</p>
 <p>The algorithm works as follows:</p>
@@ -4733,7 +4728,7 @@ Tip
 \]</span> Compute also <span class="math inline">\(\text{sd}_k\)</span>, the standard deviation of the <span class="math inline">\(B\)</span> values <span class="math inline">\(\log(W^*_{kb})\)</span>, and the standard error <span class="math inline">\(s_k = \text{sd}_k \sqrt{1 + 1/B}\)</span>, which also accounts for the simulation error of using only <span class="math inline">\(B\)</span> reference datasets.</li>
 <li>Choose the number of clusters as the smallest value of <span class="math inline">\(k\)</span> such that the gap statistic is within one standard error of the gap at <span class="math inline">\(k+1\)</span>: <span class="math inline">\(\text{Gap}(k) \ge \text{Gap}(k+1) - s_{k+1}\)</span>.</li>
 </ol>
-<p>Step 4 is the rule recommended by <span class="citation" data-cites="tibshirani2001gap">Tibshirani et al. (<a href="pca.html#ref-tibshirani2001gap" role="doc-biblioref">2001</a>)</span> (<code>method = "Tibs2001SEmax"</code> in <code>cluster::maxSE()</code>). It usually gives a smaller <span class="math inline">\(k\)</span> than simply taking the <span class="math inline">\(k\)</span> with the largest gap.</p>
+<p>Step 4 is the rule recommended by <span class="citation" data-cites="tibshirani2001gap">Tibshirani et al. (<a href="#ref-tibshirani2001gap" role="doc-biblioref">2001</a>)</span> (<code>method = "Tibs2001SEmax"</code> in <code>cluster::maxSE()</code>). It usually gives a smaller <span class="math inline">\(k\)</span> than simply taking the <span class="math inline">\(k\)</span> with the largest gap.</p>
 <p>It is <em>not</em>, however, the default of <code>factoextra::fviz_nbclust()</code>, nor of <code>print()</code> on a <code>clusGap()</code> result. Both use <code>method = "firstSEmax"</code>: find the first local maximum of the gap curve, then choose the smallest <span class="math inline">\(k\)</span> whose gap is within one standard error of that maximum. The two rules often agree, but not always: for PAM on the penguins (<a href="#sec-penguins-k" class="quarto-xref"><span>Section 10.5.6.1</span></a>), <code>"firstSEmax"</code> gives <span class="math inline">\(k = 5\)</span> and Tibshirani’s rule gives <span class="math inline">\(k = 3\)</span>. To apply Tibshirani’s rule, compute the gap with <code>cluster::clusGap()</code> and pass <code>method = "Tibs2001SEmax"</code> to <code>maxSE()</code>.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -4780,7 +4775,7 @@ Note
 <p>There are two functions for determining the optimal number of clusters:</p>
 <ol type="1">
 <li><code>factoextra::fviz_nbclust()</code>: it computes the three methods above for any partitioning clustering method, including <code>kmeans</code> and <code>pam</code>.</li>
-<li><code>NbClust::NbClust()</code> <span class="citation" data-cites="charrad2014nbclust">(<a href="pca.html#ref-charrad2014nbclust" role="doc-biblioref">Charrad et al. 2014</a>)</span>: it provides up to <span class="math inline">\(30\)</span> indices for determining the relevant number of clusters. For a given distance measure and clustering method, it computes all the indices for each number of clusters in the chosen range, in a single function call, and proposes the number that most indices vote for.</li>
+<li><code>NbClust::NbClust()</code> <span class="citation" data-cites="charrad2014nbclust">(<a href="#ref-charrad2014nbclust" role="doc-biblioref">Charrad et al. 2014</a>)</span>: it provides up to <span class="math inline">\(30\)</span> indices for determining the relevant number of clusters. For a given distance measure and clustering method, it computes all the indices for each number of clusters in the chosen range, in a single function call, and proposes the number that most indices vote for.</li>
 </ol>
 <p>The simplified format of <code>fviz_nbclust()</code> is:</p>
 <div class="cell">
@@ -4912,7 +4907,7 @@ Tip
 </section>
 <section id="sec-choosing-algorithms" class="level3" data-number="10.5.4">
 <h3 data-number="10.5.4" class="anchored" data-anchor-id="sec-choosing-algorithms"><span class="header-section-number">10.5.4</span> Choosing the Best Clustering Algorithms</h3>
-<p>Choosing the best clustering method for given data can be a hard task for the analyst. The R package <code>clValid</code> <span class="citation" data-cites="brock2008clvalid">(<a href="pca.html#ref-brock2008clvalid" role="doc-biblioref">Brock et al. 2008</a>)</span> can be used to compare simultaneously multiple clustering algorithms in a single function call for identifying the best clustering approach and the optimal number of clusters.</p>
+<p>Choosing the best clustering method for given data can be a hard task for the analyst. The R package <code>clValid</code> <span class="citation" data-cites="brock2008clvalid">(<a href="#ref-brock2008clvalid" role="doc-biblioref">Brock et al. 2008</a>)</span> can be used to compare simultaneously multiple clustering algorithms in a single function call for identifying the best clustering approach and the optimal number of clusters.</p>
 <section id="measures-for-comparing-clustering-algorithms" class="level4" data-number="10.5.4.1">
 <h4 data-number="10.5.4.1" class="anchored" data-anchor-id="measures-for-comparing-clustering-algorithms"><span class="header-section-number">10.5.4.1</span> Measures for comparing clustering algorithms</h4>
 <p>The <code>clValid</code> package compares clustering algorithms using two cluster validation measures:</p>
@@ -5183,7 +5178,7 @@ Note
 <p>For <span class="math inline">\(K\)</span>-means, <code>cluster::silhouette()</code> computes the widths from the cluster vector and the distance matrix; a <code>pam</code> object already contains them in <code>$silinfo</code>. <code>factoextra::fviz_silhouette()</code> draws either one:</p>
 <div id="qwebr-insertion-location-43"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
-<p>The average silhouette is <span class="math inline">\(0.446\)</span> for <span class="math inline">\(K\)</span>-means and <span class="math inline">\(0.459\)</span> for PAM. In both, the Gentoo-like cluster is the best defined (<span class="math inline">\(0.567\)</span>), while the two clusters that share the Adelie and Chinstrap penguins are lower: <span class="math inline">\(0.428\)</span> and <span class="math inline">\(0.305\)</span> for <span class="math inline">\(K\)</span>-means, <span class="math inline">\(0.401\)</span> and <span class="math inline">\(0.397\)</span> for PAM. In the terms of <span class="citation" data-cites="kaufman1990">Kaufman and Rousseeuw (<a href="pca.html#ref-kaufman1990" role="doc-biblioref">1990</a>)</span>, both partitions have a <em>weak</em> structure overall (<span class="math inline">\(0.26\)</span>–<span class="math inline">\(0.50\)</span>), because the Adelie–Chinstrap boundary is not sharp. The Gentoo cluster alone reaches the <em>reasonable</em> band.</p>
+<p>The average silhouette is <span class="math inline">\(0.446\)</span> for <span class="math inline">\(K\)</span>-means and <span class="math inline">\(0.459\)</span> for PAM. In both, the Gentoo-like cluster is the best defined (<span class="math inline">\(0.567\)</span>), while the two clusters that share the Adelie and Chinstrap penguins are lower: <span class="math inline">\(0.428\)</span> and <span class="math inline">\(0.305\)</span> for <span class="math inline">\(K\)</span>-means, <span class="math inline">\(0.401\)</span> and <span class="math inline">\(0.397\)</span> for PAM. In the terms of <span class="citation" data-cites="kaufman1990">Kaufman and Rousseeuw (<a href="#ref-kaufman1990" role="doc-biblioref">1990</a>)</span>, both partitions have a <em>weak</em> structure overall (<span class="math inline">\(0.26\)</span>–<span class="math inline">\(0.50\)</span>), because the Adelie–Chinstrap boundary is not sharp. The Gentoo cluster alone reaches the <em>reasonable</em> band.</p>
 <p>Observations with a negative silhouette are probably in the wrong cluster. We can list them, together with the neighbor cluster they are closer to:</p>
 <div id="qwebr-insertion-location-44"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
@@ -5356,11 +5351,11 @@ Note
 </section>
 </section>
 </section>
-<section id="references" class="level2" data-number="10.6">
-<h2 data-number="10.6" class="anchored" data-anchor-id="references"><span class="header-section-number">10.6</span> References</h2>
+<section id="references" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="references">References</h2>
 
 
-<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
 <div id="ref-Bezdek2002" class="csl-entry" role="listitem">
 Bezdek, J. C., and R. J. Hathaway. 2002. <span>“VAT: A Tool for Visual Assessment of (Cluster) Tendency.”</span> <em>Proceedings of the 2002 International Joint Conference on Neural Networks. IJCNN’02 (Cat. No.02CH37290)</em> 3: 2225–30.
 </div>
@@ -5500,7 +5495,8 @@ Wright, Kevin. 2022. <span>“Will the Real <span>Hopkins</span> Statistic Pleas
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -5509,8 +5505,69 @@ Wright, Kevin. 2022. <span>“Will the Real <span>Hopkins</span> Statistic Pleas
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -5524,6 +5581,7 @@ Wright, Kevin. 2022. <span>“Will the Real <span>Hopkins</span> Statistic Pleas
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -5686,44 +5744,54 @@ Wright, Kevin. 2022. <span>“Will the Real <span>Hopkins</span> Statistic Pleas
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -5822,14 +5890,17 @@ Wright, Kevin. 2022. <span>“Will the Real <span>Hopkins</span> Statistic Pleas
     }
   });
   </script>
-<nav class="page-navigation">
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
       <a href="../chapters/pca.html" class="pagination-link" aria-label="Principal Component Analysis">
         <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Principal Component Analysis</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../chapters/Decision_trees.html" class="pagination-link" aria-label="Decision Trees">
+      <a href="../chapters/decision_trees.html" class="pagination-link" aria-label="Decision Trees">
         <span class="nav-page-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Decision Trees</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
