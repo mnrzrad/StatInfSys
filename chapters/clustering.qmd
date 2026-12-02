@@ -3324,4 +3324,4 @@ $K$-means wins only on its own objective, the WSS (and BSS/TSS, which is the sam
 :::
 
 
-## References
+## References {.unnumbered}
